@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\QueryFilter\Tests\Unit\Compiler;
+
+use KaririCode\Database\Connection\ConnectionFactory;
+use KaririCode\Database\Contract\Platform;
+use KaririCode\Database\Platform\MySqlPlatform;
+use KaririCode\Database\Platform\PostgreSqlPlatform;
+use KaririCode\Database\Platform\SqlitePlatform;
+use KaririCode\Database\ValueObject\ConnectionParams;
+use KaririCode\Database\ValueObject\PlatformVersion;
+use KaririCode\QueryFilter\Ast\Node;
+use KaririCode\QueryFilter\Compiler\Sql\Predicates;
+use KaririCode\QueryFilter\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Compiler\SqlQuery;
+use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Query;
+use KaririCode\QueryFilter\Tests\Support\CompilerFixture;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(SqlCompiler::class)]
+#[CoversClass(SqlQuery::class)]
+#[CoversClass(Predicates::class)]
+final class SqlCompilerTest extends TestCase
+{
+    private const string WHERE = '(%1$s IN (:qf1, :qf2) AND %1$s <> :qf3 AND %2$s >= :qf4 AND (LOWER(%3$s) LIKE :qf5 ESCAPE \'!\' OR %4$s = :qf6 OR LOWER(%3$s) LIKE :qf7 ESCAPE \'!\' OR LOWER(%3$s) LIKE :qf8 ESCAPE \'!\') AND %5$s < :qf9 AND %5$s > :qf10 AND %6$s IS NOT NULL AND %6$s NOT IN (:qf11, :qf12))';
+
+    /** @return iterable<string, array{Platform, list<string>, string}> */
+    public static function platforms(): iterable
+    {
+        yield 'SQLite' => [new SqlitePlatform(new PlatformVersion('sqlite', 3)), ['"status"', '"total"', '"c"."full_name"', '"paid"', '"created_at"', '"id"'], '"total" DESC, "c"."full_name" ASC'];
+        yield 'MySQL' => [new MySqlPlatform(new PlatformVersion('mysql', 8)), ['`status`', '`total`', '`c`.`full_name`', '`paid`', '`created_at`', '`id`'], '`total` DESC, `c`.`full_name` ASC'];
+        yield 'PostgreSQL' => [new PostgreSqlPlatform(new PlatformVersion('postgresql', 16)), ['"status"', '"total"', '"c"."full_name"', '"paid"', '"created_at"', '"id"'], '"total" DESC NULLS LAST, "c"."full_name" ASC NULLS FIRST'];
+    }
+
+    /** @param list<string> $columns */
+    #[Test]
+    #[DataProvider('platforms')]
+    public function compileWritesTheWhereTheOrderAndThePage(Platform $platform, array $columns, string $orderBy): void
+    {
+        $sql = (new SqlCompiler($platform))->compile(CompilerFixture::query());
+
+        self::assertSame(sprintf(self::WHERE, ...$columns), $sql->where);
+        self::assertSame(
+            ['qf1' => 'paid', 'qf2' => 'open', 'qf3' => 'x', 'qf4' => 10.5, 'qf5' => '%50!%!_off!!%', 'qf6' => true, 'qf7' => 'ab%', 'qf8' => '%z', 'qf9' => '2026-05-01 10:00:00.250', 'qf10' => '2026-01-01 00:00:00', 'qf11' => 1, 'qf12' => 2],
+            $sql->parameters,
+        );
+        self::assertSame(['qf1' => 2, 'qf2' => 2, 'qf3' => 2, 'qf4' => 2, 'qf5' => 2, 'qf6' => 5, 'qf7' => 2, 'qf8' => 2, 'qf9' => 2, 'qf10' => 2, 'qf11' => 1, 'qf12' => 1], $sql->types);
+        self::assertSame($orderBy, $sql->orderBy);
+        self::assertSame([10, 10], [$sql->limit, $sql->offset]);
+    }
+
+    #[Test]
+    public function aQueryWithoutFilterOrSortLeavesThemEmpty(): void
+    {
+        $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(new Query());
+
+        self::assertSame(['', [], [], '', 20, 0], [$sql->where, $sql->parameters, $sql->types, $sql->orderBy, $sql->limit, $sql->offset]);
+    }
+
+    #[Test]
+    public function oneConditionNeedsNoParentheses(): void
+    {
+        $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(CompilerFixture::parse(['filter' => ['id' => ['exists' => 'false']]]));
+
+        self::assertSame('"id" IS NULL', $sql->where);
+        self::assertSame([], $sql->parameters);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, string, mixed}> */
+    public static function comparisons(): iterable
+    {
+        yield 'eq' => [['id' => '7'], '"id" = :qf1', 7];
+        yield 'gt' => [['id' => ['gt' => '7']], '"id" > :qf1', 7];
+        yield 'lte' => [['id' => ['lte' => '7']], '"id" <= :qf1', 7];
+        yield 'a whole date' => [['created_at' => '2026-05-01T10:00:00+02:00'], '"created_at" = :qf1', '2026-05-01 08:00:00'];
+        yield 'false' => [['paid' => 'false'], '"paid" = :qf1', false];
+        yield 'a text match keeps no wildcard of the client' => [['name' => ['ends_with' => '!%_']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', '%!!!%!_'];
+        yield 'a text match lowers beyond ASCII' => [['name' => ['starts_with' => 'ÁGUA']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', 'água%'];
+    }
+
+    /** @param array<string, mixed> $filter */
+    #[Test]
+    #[DataProvider('comparisons')]
+    public function eachOperatorBecomesItsPredicate(array $filter, string $where, mixed $parameter): void
+    {
+        $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(CompilerFixture::parse(['filter' => $filter]));
+
+        self::assertSame([$where, ['qf1' => $parameter]], [$sql->where, $sql->parameters]);
+    }
+
+    #[Test]
+    public function applyAddsTheQueryToABuilderAndKeepsItsOwnPredicates(): void
+    {
+        $connection = (new ConnectionFactory())->createConnection(new ConnectionParams(driver: 'pdo_sqlite', database: ':memory:'));
+        $builder = $connection->createQueryBuilder()->select('id')->from('orders', 'o')->where('o.tenant_id = :tenant')->setParameter('tenant', 7);
+        $query = CompilerFixture::parse(['filter' => ['or' => [['status' => 'paid'], ['total' => ['lt' => '5']]]], 'sort' => '-total,id', 'page' => ['number' => '3', 'size' => '5']]);
+
+        self::assertSame($builder, (new SqlCompiler($connection->platform))->apply($query, $builder));
+        self::assertSame('SELECT id FROM orders o WHERE o.tenant_id = :tenant AND ("status" = :dcValue1 OR "total" < :dcValue2) ORDER BY "total" DESC, "id" ASC LIMIT 5 OFFSET 10', $builder->sql());
+        self::assertSame(['tenant' => 7, ':dcValue1' => 'paid', ':dcValue2' => 5.0], $builder->parameters());
+        self::assertSame([':dcValue1' => 2, ':dcValue2' => 2], $builder->parameterTypes());
+    }
+
+    #[Test]
+    public function applyWithoutFilterOrSortOnlyPages(): void
+    {
+        $connection = (new ConnectionFactory())->createConnection(new ConnectionParams(driver: 'pdo_sqlite', database: ':memory:'));
+        $builder = $connection->createQueryBuilder()->select('id')->from('orders');
+
+        (new SqlCompiler($connection->platform))->apply(new Query(), $builder);
+
+        self::assertSame('SELECT id FROM orders LIMIT 20', $builder->sql());
+    }
+
+    #[Test]
+    public function aNodeOfAnotherKindIsRefused(): void
+    {
+        $this->expectExceptionObject(InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'));
+
+        (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(new Query(new class implements Node {}));
+    }
+}

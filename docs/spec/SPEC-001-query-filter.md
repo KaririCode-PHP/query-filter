@@ -1,0 +1,201 @@
+# SPEC-001 — kariricode/query-filter 1.0.0
+
+**Status:** Accepted
+**Date:** 2026-12-16
+**Specification:** KaririCode Specification 4.6.0, ARFA 1.3 level 1
+
+The normative behaviour of the package. "MUST" and "MUST NOT" are used as in
+RFC 2119; each rule names the test class that checks it.
+
+## 1. Scope
+
+The package reads the `filter`, `sort` and `page` parameters of a request
+against a policy into a `Query`, and compiles the query for SQL through
+kariricode/database, for MongoDB, for Elasticsearch and OpenSearch, or
+applies it to rows in memory. It opens no connection, reads no schema and
+runs no query (ADR-001). Full-text search, joins and relations,
+aggregations, sparse fieldsets and cursor paging are out of scope.
+
+## 2. Types
+
+| Type | Tier | Role |
+|---|---|---|
+| `QueryParser` | `@api` | reads request parameters into a `Query` against a policy |
+| `Query` | `@api` | a filter, sorts and a page |
+| `Policy\FilterPolicy` | `@api` | the fields, the limits and the default sort |
+| `Policy\Field` | `@api` | a name, a type, its operators, its target, whether it sorts |
+| `Policy\Limits` | `@api` | the bounds of a query |
+| `Ast\Node` | `@api` | a node of the filter tree |
+| `Ast\Condition` | `@api` | a field, an operator and its values |
+| `Ast\Group` | `@api` | `and` or `or` over nodes |
+| `Ast\Sort` | `@api` | a sortable field and a direction |
+| `Ast\Page` | `@api` | a number and a size |
+| `Enum\Operator` | `@api` | eq, ne, gt, gte, lt, lte, in, nin, contains, starts_with, ends_with, exists |
+| `Enum\FieldType` | `@api` | Text, Integer, Number, Boolean, DateTime |
+| `Enum\Logical` | `@api` | and, or |
+| `Enum\Direction` | `@api` | asc, desc |
+| `Compiler\SqlCompiler` | `@api` | a query applied to a kariricode/database builder, or compiled to SQL |
+| `Compiler\SqlQuery` | `@api` | the SQL fragments and their parameters |
+| `Compiler\MongoCompiler` | `@api` | a query as a MongoDB filter |
+| `Compiler\MongoQuery` | `@api` | the filter, sort, skip and limit |
+| `Compiler\ElasticsearchCompiler` | `@api` | a query as a `_search` body |
+| `Compiler\ArrayFilter` | `@api` | a query applied to rows in memory |
+| `Exception\QueryFilterCode` | `@api` | the codes 4300–4399 |
+| `Exception\QueryFilterException` | `@api` | the marker every exception implements |
+| two exceptions in `Exception\` | `@api` | §7 |
+| `Compiler\Sql\Predicates`, `Parser\Filters`, `Parser\Values` | `@internal` | the SQL predicates; the readers of filters and values |
+
+2.1. Every class MUST be final, and every class but the exceptions
+readonly; no `@api` signature may expose an `@internal` type
+(SpecConformanceTest).
+
+2.2. A field's name and target MUST be one to four dot-separated
+identifiers of `[A-Za-z_][A-Za-z0-9_]{0,63}`; its operators MUST be a list
+of operators its type takes, each once; a field without an operator MUST
+sort (FieldTest).
+
+2.3. Every limit MUST be 1 or more; the default page size MUST NOT exceed
+the largest, nor the largest the window (LimitsTest).
+
+2.4. A policy MUST hold at least one field, each name once; its default
+sort MUST be a list of at most `maxSorts` sorts of its own fields
+(FilterPolicyTest).
+
+## 3. Filters
+
+3.1. `filter` MUST be an object whose keys are fields of the policy or the
+groups `and` and `or`; an empty object is no filter; its entries join with
+`and` (QueryParserTest).
+
+3.2. A field MUST take a value, which is `eq`, or an object of operators of
+the field, each read as §3.4 says (QueryParserTest).
+
+3.3. A group MUST take a list of filters of the same form; empty members
+are dropped, and a group with none left is refused; groups MUST NOT nest
+deeper than `maxDepth`, and a filter MUST NOT hold more than
+`maxConditions` conditions (QueryParserTest, GroupTest).
+
+3.4. A value MUST be read as its field's type and refused otherwise
+(QueryParserTest, ConditionTest):
+
+| Type | Accepted | Refused, for example |
+|---|---|---|
+| Text | UTF-8, up to `maxTextLength` characters | invalid UTF-8, a longer text (QF_4307) |
+| Integer | `-?(0\|[1-9][0-9]*)` within PHP's int | `+7`, `007`, `7.0`, `1e3`, ` 7` |
+| Number | an integer or a decimal, an exponent allowed, finite | `.5`, `5.`, `1e999`, `0x1A`, `1,5` |
+| Boolean | `true`, `false`, `1`, `0` | `yes`, `on` |
+| DateTime | RFC 3339: a date (midnight UTC), or a date and time with `Z` or an offset, seconds with up to three decimals | no offset, four decimals, `2026-02-29`, `24:00:00`, a leap second |
+
+3.5. `in` and `nin` MUST take a list, comma-separated or as an array, of
+one to `maxListSize` values; `exists` MUST take a boolean; a date MUST be
+kept in UTC (QueryParserTest).
+
+## 4. Sorts and pages
+
+4.1. `sort` MUST be one to `maxSorts` names of sortable fields, separated
+by commas or as a list, each with an optional `-` for descending and each
+field once; without `sort` the policy's default sort applies
+(QueryParserTest, QueryTest, SortTest).
+
+4.2. `page` MUST hold only `number` and `size`, whole numbers from 1; the
+size MUST NOT exceed `maxPageSize`, and the page MUST end within the first
+`maxWindow` results; without them the page is the first, of
+`defaultPageSize` (QueryParserTest, PageTest).
+
+## 5. Compilers
+
+Each compiler MUST give every operator the meaning of ADR-003, and MUST
+refuse a node that is neither a `Condition` nor a `Group` (QF_4300). The
+integration suite runs the 48 scenarios of `Orders` on each store and
+compares the ids with `ArrayFilter`'s (SqliteTest, PostgreSqlTest,
+MySqlTest, MongoDbTest, ElasticsearchTest, OpenSearchTest).
+
+### 5.1. SQL
+
+5.1.1. `SqlCompiler` MUST put every value in a parameter and every
+identifier through the platform's `quoteIdentifier()`, segment by segment;
+groups MUST be parenthesised (SqlCompilerTest).
+
+5.1.2. Text matches MUST compare `LOWER(column)` with a lowercase pattern
+whose `!`, `%` and `_` are escaped, with `ESCAPE '!'` (SqlCompilerTest).
+
+5.1.3. A sort MUST put NULL first ascending and last descending: SQLite
+and MySQL do it themselves, PostgreSQL gets `NULLS FIRST` and `NULLS LAST`
+(SqlCompilerTest).
+
+5.1.4. A date MUST travel in UTC as `Y-m-d H:i:s`, with `.v` when it has
+milliseconds; SQLite compares it as text, so a SQLite column MUST hold that
+format (SqliteTest).
+
+5.1.5. `apply()` MUST add the filter with `andWhere()`, the sorts with
+`addOrderBy()` and the page with `setMaxResults()` and `setFirstResult()`,
+and return the builder; `compile()` MUST name its parameters `qf1`, `qf2`…
+with their `ParameterType` (SqlCompilerTest).
+
+### 5.2. MongoDB
+
+5.2.1. `MongoCompiler` MUST write values as BSON values, never as
+operators; `ne` and `nin` MUST become `$nin` with `null` added; text
+matches MUST become `$regex` of the text quoted with `preg_quote()`, with
+the option `i`; every group MUST be an explicit `$and` or `$or`
+(MongoCompilerTest).
+
+5.2.2. A date MUST become `MongoDB\BSON\UTCDateTime`; without ext-mongodb
+the compiler MUST throw QF_4371 (MongoCompilerTest).
+
+### 5.3. Elasticsearch and OpenSearch
+
+5.3.1. `ElasticsearchCompiler` MUST write the filter in filter context:
+`term`, `terms`, `range`, `exists`, `prefix` and `wildcard` with
+`case_insensitive`, the wildcard's `*`, `?` and `\` escaped; `ne` and
+`nin` MUST also require the field to exist; `or` MUST be a `bool` should
+with `minimum_should_match` 1; without a filter the query is `match_all`
+(ElasticsearchCompilerTest).
+
+5.3.2. A sort MUST carry `missing: _first` ascending and `_last`
+descending; dates MUST travel as RFC 3339 in UTC with milliseconds
+(ElasticsearchCompilerTest).
+
+### 5.4. ArrayFilter
+
+5.4.1. `ArrayFilter` MUST read a target with dots through nested arrays,
+treat an absent key and null alike, compare numbers by value whatever
+their PHP type, texts byte by byte, and moments to the millisecond, from a
+`DateTimeInterface` or an RFC 3339 text (ArrayFilterTest).
+
+5.4.2. It MUST sort stably, absent and null as the smallest value, and
+page after sorting (ArrayFilterTest).
+
+## 6. Known limits
+
+What a store's own setting decides, stated rather than hidden:
+
+| Limit | Where | What to do |
+|---|---|---|
+| `eq`, `in` and the order of texts follow the column's collation | MySQL, MariaDB, PostgreSQL | a binary collation (`utf8mb4_bin`, `COLLATE "C"`) gives the byte order of the other stores; MySQL's default `_ci` collations ignore case and accents |
+| Text matches fold only A–Z | SQLite without ICU, OpenSearch 3.10, PostgreSQL in the C locale | MongoDB 9.0, Elasticsearch 9.6 and ArrayFilter fold Unicode letters, as do MySQL and PostgreSQL with a UTF-8 locale |
+| A field holding an array matches when one element does | MongoDB, Elasticsearch | keep filterable fields scalar |
+| Text matches and sorts need exact values | Elasticsearch, OpenSearch | map the field as `keyword`, or point its target at a keyword subfield |
+| `contains` and `ends_with` cannot use an index | every store | give them only to fields that can afford a scan (SECURITY.md) |
+| SQLite compares dates as text | SQLite | store UTC dates as `Y-m-d H:i:s`, with `.v` for milliseconds |
+
+## 7. Errors
+
+Codes 4300–4399, prefix QF; the layout, the exceptions and their families
+are in ADR-005 and the README (ExceptionsTest, CodeBlockRegistryTest).
+
+7.1. A message MUST repeat a field or an operator the client sent only
+when it is a plain name, and never a value (ExceptionsTest).
+
+## 8. Conformance
+
+`SpecConformanceTest` checks over `src/`: strict types and one type per
+file, section markers, the tiers, that no `@api` signature exposes an
+`@internal` type, final and readonly classes without hooks, no static
+state, typed constants, names, no getters, setters, serializers or magic
+methods, no `object` parameter, pure enums unless an outside contract
+reads their values (E-003), patterns anchored with `\z`, no `@`, debug or
+duck-typing calls, exceptions on their family bases built by named
+constructors, the imports of each outside namespace, the five docblock
+criteria, the ADR and SPEC references, the ADR sections, the runtime
+dependencies and the pinned supply chain.

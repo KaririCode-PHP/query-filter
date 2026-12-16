@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\QueryFilter\Tests\Unit\Ast;
+
+use KaririCode\QueryFilter\Ast\Condition;
+use KaririCode\QueryFilter\Ast\Group;
+use KaririCode\QueryFilter\Enum\FieldType;
+use KaririCode\QueryFilter\Enum\Logical;
+use KaririCode\QueryFilter\Enum\Operator;
+use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\QueryFilterCode;
+use KaririCode\QueryFilter\Policy\Field;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Group::class)]
+final class GroupTest extends TestCase
+{
+    #[Test]
+    public function aGroupJoinsItsChildren(): void
+    {
+        $paid = new Condition(new Field('status', FieldType::Text), Operator::Eq, 'paid');
+        $group = new Group(Logical::Or, [$paid, new Group(Logical::And, [$paid])]);
+
+        self::assertSame(Logical::Or, $group->logical);
+        self::assertCount(2, $group->children);
+        self::assertSame($paid, $group->children[0]);
+    }
+
+    #[Test]
+    public function aGroupHoldsAListOfOneOrMoreNodes(): void
+    {
+        $paid = new Condition(new Field('status', FieldType::Text), Operator::Eq, 'paid');
+
+        foreach ([[], ['a' => $paid], [$paid, 'paid']] as $children) {
+            try {
+                // @phpstan-ignore argument.type (children from outside the types are the point)
+                new Group(Logical::Or, $children);
+                self::fail('an InvalidQueryException was expected');
+            } catch (InvalidQueryException $error) {
+                self::assertSame(QueryFilterCode::InvalidInput, $error->errorCode);
+                self::assertSame('[QF_4300] The filter parameter must give "or" a list of one or more conditions.', $error->getMessage());
+            }
+        }
+    }
+}

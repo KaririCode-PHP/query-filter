@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-12-16
+
+First release, rebuilt for KaririCode Specification 4.6.0 from the 2025
+design.
+
+### Added
+
+- `Policy\FilterPolicy`, `Policy\Field` and `Policy\Limits`: the fields a
+  client may filter and sort by, with their types, operators and targets,
+  and the bounds of a query.
+- `QueryParser`: `filter`, `sort` and `page` read against a policy into a
+  `Query`, every value read strictly as its field's type, dates as RFC 3339
+  moments in UTC to the millisecond.
+- The query tree: `Ast\Condition`, `Ast\Group`, `Ast\Sort`, `Ast\Page`,
+  with `Enum\Operator`, `Enum\FieldType`, `Enum\Logical` and
+  `Enum\Direction`.
+- `Compiler\SqlCompiler` for the `QueryBuilder` and platforms of
+  kariricode/database (SQLite, MySQL and MariaDB, PostgreSQL),
+  `Compiler\MongoCompiler`, `Compiler\ElasticsearchCompiler` for
+  Elasticsearch and OpenSearch, and `Compiler\ArrayFilter` for rows in
+  memory, with one meaning for every operator, checked on six stores.
+- `Exception\QueryFilterCode` and two exceptions on the family bases of
+  kariricode/exception, block 4300–4399 under the prefix QF.
+
+[1.0.0]: https://github.com/KaririCode-PHP/query-filter/releases/tag/v1.0.0
