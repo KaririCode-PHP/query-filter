@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\QueryFilter\Enum;
+
+// ── Enum: Direction ──────────────────────────────────────────────────
+// The order of a sort.
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Ascending or descending; in the query a field is ascending, and
+ * descending with a leading minus (`sort=-created_at`).
+ *
+ * Preconditions: none.
+ *
+ * Thread-safety: an enum.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     new Sort($createdAt, Direction::Desc);
+ *
+ * References: JSON:API 1.1, "Sorting"; SPEC-001 §4.
+ *
+ * @api
+ */
+enum Direction: string
+{
+    case Asc = 'asc';
+    case Desc = 'desc';
+}

@@ -1,0 +1,21 @@
+{
+    "$schema": ".kcode/vendor/infection/infection/resources/schema.json",
+    // KaririCode Spec V4.3.3 §19.4 and §29.1: MSI >= 80%, for all of the
+    // code the unit and integration suites cover. The integration suite
+    // shares one SQLite file per test, one MongoDB server and two search
+    // servers, so composer mutation runs one mutant at a time.
+    "source": { "directories": ["src"] },
+    "timeout": 20,
+    "phpUnit": {
+        "customPath": ".kcode/vendor/bin/phpunit"
+    },
+    "logs": {
+        "text": "build/infection/infection.log",
+        "summary": "build/infection/summary.log"
+    },
+    "mutators": { "@default": true },
+    "minMsi": 80,
+    "minCoveredMsi": 80,
+    "testFramework": "phpunit",
+    "testFrameworkOptions": "--testsuite=unit,integration"
+}
