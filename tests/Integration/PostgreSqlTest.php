@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The scenarios on PostgreSQL, named by QUERY_FILTER_PGSQL_URL
- * (`pgsql://user:password@127.0.0.1:5432/database`); the texts in the "C"
+ * (`pgsql://kc:kc@127.0.0.1:5432/kc_test`); the texts in the "C"
  * collation, dates as `timestamp(3)` in UTC. Without the variable, the
  * suite is skipped.
  */

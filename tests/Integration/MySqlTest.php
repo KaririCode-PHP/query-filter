@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The scenarios on MySQL or MariaDB, named by QUERY_FILTER_MYSQL_URL
- * (`mysql://user:password@127.0.0.1:3306/database`); the texts in
+ * (`mysql://kc:kc@127.0.0.1:3306/kc_test`); the texts in
  * `utf8mb4_bin`, dates as `DATETIME(3)` in UTC. Without the variable, the
  * suite is skipped.
  */

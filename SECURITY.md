@@ -1,0 +1,81 @@
+# Security Policy
+
+## Supported versions
+
+| Version | Supported |
+|---|---|
+| 1.x | yes |
+
+## Reporting a vulnerability
+
+Report it privately through GitHub's
+[security advisories](https://github.com/KaririCode-PHP/query-filter/security/advisories/new),
+or by e-mail to walmir.silva@kariricode.org. Please do not open a public
+issue.
+
+## Threat model
+
+The client writes every name and value of `filter`, `sort` and `page`. The
+package turns them into a query only through the policy, and writes each
+store's language so that nothing the client sends becomes code. It defends
+these things:
+
+| Threat | Defence |
+|---|---|
+| SQL injection through a value | every value is a parameter, bound with its type (ADR-004) |
+| SQL injection through a name | names come from the policy, which accepts only identifiers; the platform quotes each segment of the target (QF_4370) |
+| `LIKE` wildcards in a text match: `%` returns everything | `%`, `_` and the escape character are escaped, with `ESCAPE '!'` |
+| MongoDB operator injection: `filter[status][$ne]=x`, `{"$where": …}` | an operator is one of twelve names, a value is always a value; `$` names are refused (QF_4302) |
+| Regular expression injection and ReDoS | there is no regex operator; text matches quote the text with `preg_quote()` for MongoDB and escape `*`, `?` and `\` for search wildcards |
+| A filter on a field the client must not see: `filter[password_hash][starts_with]=a` | only the fields of the policy can be named; anything else is a 400 (QF_4301) |
+| A query that costs too much: thousands of conditions, deep nesting, huge lists, long texts, deep pages | `Limits` bound each dimension, and the parser checks them while it builds the tree (QF_4304–QF_4309) |
+| A value a store coerces: `"10"` compared as text on one store and as a number on another | each value is read as its field's type, strictly, or refused (QF_4303) |
+| A filter that returns more on one store than another, such as `ne` matching documents without the field | one meaning for every operator on every store, checked on six stores (ADR-003) |
+| Input in logs through an exception | messages repeat a name only when it is a plain identifier, and never a value (E-047) |
+
+Out of scope, by design:
+
+- Who may see which rows: the application adds its tenant or ownership
+  scope to the statement. With kariricode/database, add it with `where()`
+  or `andWhere()`, never `orWhere()`: `apply()` joins the client's filter
+  with `AND`, and a scope joined with `OR` would let the filter widen it.
+- How often a client may ask: a rate limiter in front of the endpoint
+  (ASVS 5.0 V2.4.1).
+- The cost of a text match on a store: `contains` and `ends_with` are
+  leading wildcards, and case-insensitive `LIKE` and `$regex` cannot use a
+  plain index. Give them only to fields that can afford a scan, or to
+  stores with a fitting index; Elasticsearch refuses wildcard queries when
+  `search.allow_expensive_queries` is false.
+- The schema: the policy's targets and types must match the columns and
+  mappings they name (SPEC-001 §6).
+
+## ASVS 5.0 requirement map
+
+The target is level 2; ASVS verifies applications, so each row names what
+the package does and what stays with the application. The requirement text
+is summarized here; the authoritative wording is in
+[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0), chapters V1,
+V2 and V8.
+
+| Requirement | Level | What the package does | Left to the application | Evidence |
+|---|---|---|---|---|
+| V1.2.4 database queries use parameters or are otherwise protected from SQL and NoSQL injection | 1 | SQL values as parameters, identifiers from the policy quoted by the platform; MongoDB values never operators; patterns escaped | run what the compilers write as written | `SqlCompilerTest`, `MongoCompilerTest`, `ElasticsearchCompilerTest`, the integration suite |
+| V2.2.1 input is validated against an allow list of values, patterns and ranges | 1 | fields, operators, types and limits are an allow list; anything else is refused | declare the policy | `QueryParserTest`, `FieldTest` |
+| V2.4.1 anti-automation against excessive calls that could exhaust resources | 2 | bounds the cost of one query | limit the rate of calls | `QueryParserTest::theTreeStaysWithinTheDepthAndTheConditionsOfThePolicy`, `aPageOutOfTheLimitsIsAClientError` |
+| V8.2.3 field-level access is restricted to the fields a consumer may use | 2 | a client can filter and sort only by the fields the policy grants | one policy per kind of consumer when they differ | `FilterPolicyTest::aFieldThePolicyDoesNotHaveIsAClientError` |
+
+## Supply chain
+
+- Runtime dependencies: `kariricode/exception`, the family bases and the
+  code table, which needs `kariricode/contract`; and `ext-mbstring`.
+- `composer.lock` is committed. `composer security` validates the manifest,
+  audits the runtime lock and the toolchain lock (`.kcode/composer.lock`)
+  for advisories, and scans the tree for secrets.
+- `composer sbom` writes a CycloneDX document; CI keeps it as a build
+  artifact.
+- CI installs kcode with a verified checksum, pins every action by its full
+  commit SHA and every service image by digest, checks the archives of
+  MongoDB, Elasticsearch and OpenSearch against their published checksums,
+  and runs the dependency review on pull requests.
+- Release tags are created and signed by the maintainer (Specification 4.6
+  §32.2).
