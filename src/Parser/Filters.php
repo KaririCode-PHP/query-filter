@@ -55,9 +55,8 @@ final readonly class Filters
     public function read(mixed $filter): ?Node
     {
         $node = $this->object($filter, 0);
-        $conditions = $node === null ? 0 : self::count($node);
 
-        return $conditions <= $this->policy->limits->maxConditions ? $node : throw InvalidQueryException::tooManyConditions($this->policy->limits->maxConditions);
+        return $node === null || self::count($node) <= $this->policy->limits->maxConditions ? $node : throw InvalidQueryException::tooManyConditions($this->policy->limits->maxConditions);
     }
 
     /** A filter object: its entries joined with `and`; null when it is empty. */
@@ -102,7 +101,7 @@ final readonly class Filters
             throw InvalidQueryException::invalidInput('filter', "must give \"{$logical->value}\" a list of filters");
         }
 
-        $children = array_values(array_filter(array_map(fn(mixed $member): ?Node => $this->object($member, $depth), array_values($members))));
+        $children = array_values(array_filter(array_map(fn(mixed $member): ?Node => $this->object($member, $depth), $members)));
 
         return $children === [] ? throw InvalidQueryException::invalidInput('filter', "must give \"{$logical->value}\" filters that are not empty") : new Group($logical, $children);
     }

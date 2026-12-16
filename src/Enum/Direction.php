@@ -10,7 +10,9 @@ namespace KaririCode\QueryFilter\Enum;
 
 /**
  * Ascending or descending; in the query a field is ascending, and
- * descending with a leading minus (`sort=-created_at`).
+ * descending with a leading minus (`sort=-created_at`). The enum is
+ * backed (ARFA 1.3 E-003): Elasticsearch reads the value as the order of
+ * a sort, and SQL reads it in capitals.
  *
  * Preconditions: none.
  *

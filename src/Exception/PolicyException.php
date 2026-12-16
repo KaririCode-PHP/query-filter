@@ -24,7 +24,7 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     new Field('price', FieldType::Float, operators: [Operator::Contains]); // PolicyException 4370
+ *     new Field('price', FieldType::Number, operators: [Operator::Contains]); // PolicyException 4370
  *
  * References: ADR-001; ADR-005.
  *

@@ -47,6 +47,7 @@ abstract class SearchTestCase extends BackendTestCase
         }
     }
 
+    /** @return list<mixed> */
     #[\Override]
     protected function idsFor(Query $query): array
     {
@@ -80,8 +81,20 @@ abstract class SearchTestCase extends BackendTestCase
             'id' => ['type' => 'integer'], 'status' => $keyword, 'customer' => $keyword, 'total' => ['type' => 'double'],
             'items' => ['type' => 'integer'], 'paid' => ['type' => 'boolean'], 'created_at' => ['type' => 'date'], 'note' => $keyword, 'city' => $keyword,
         ]]);
-        $client->bulk(array_map(static fn(array $row): SearchBulkAction => SearchBulkAction::index($index, array_map(static fn(mixed $value): mixed => $value instanceof DateTimeImmutable ? $value->format('Y-m-d\TH:i:s\Z') : $value, $row), (string) ($row['id'] ?? '')), Orders::rows()), Refresh::WaitFor);
+        $client->bulk(array_map(static fn(array $row): SearchBulkAction => SearchBulkAction::index($index, self::document($row), is_int($row['id'] ?? null) ? (string) $row['id'] : null), Orders::rows()), Refresh::WaitFor);
 
         return self::$indexes[static::class] = $index;
+    }
+
+    /**
+     * A row as a JSON document: dates as RFC 3339 in UTC, to the millisecond.
+     *
+     * @param array<string, mixed> $row
+     *
+     * @return array<string, mixed>
+     */
+    private static function document(array $row): array
+    {
+        return array_map(static fn(mixed $value): mixed => $value instanceof DateTimeImmutable ? $value->format('Y-m-d\\TH:i:s.v\\Z') : $value, $row);
     }
 }

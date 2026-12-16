@@ -11,6 +11,7 @@ use KaririCode\QueryFilter\Ast\Group;
 use KaririCode\QueryFilter\Ast\Node;
 use KaririCode\QueryFilter\Ast\Sort;
 use KaririCode\QueryFilter\Enum\Direction;
+use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Logical;
 use KaririCode\QueryFilter\Enum\Operator;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
@@ -27,8 +28,9 @@ use KaririCode\QueryFilter\Query;
  * a field that is absent or null matches only `exists: false`; numbers
  * compare by value, whatever their PHP type; texts compare byte by byte,
  * and text matches ignore case (`mb_strtolower`); dates compare as
- * moments, from a DateTimeInterface or its RFC 3339 text. Absent and null
- * values sort last in both directions; rows that tie keep their order.
+ * moments to the millisecond, from a DateTimeInterface or its RFC 3339
+ * text. Absent and null sort as the smallest value, first ascending and
+ * last descending; rows that tie keep their order.
  * It serves small collections, and the suites, where it is the
  * reference the other compilers are checked against.
  *
@@ -105,30 +107,18 @@ final readonly class ArrayFilter
     /** How a value compares with a wanted one: -1, 0 or 1; null when they cannot be compared, as with an absent value. */
     private static function compare(mixed $value, mixed $wanted): ?int
     {
-        return self::compareRead(self::moment($value, $wanted), $wanted);
-    }
-
-    private static function compareRead(mixed $value, mixed $wanted): ?int
-    {
         return match (true) {
-            $value === null => null,
             is_string($wanted) => is_string($value) ? strcmp($value, $wanted) <=> 0 : null,
             is_bool($wanted) => is_bool($value) ? $value <=> $wanted : null,
-            $wanted instanceof DateTimeInterface => $value instanceof DateTimeInterface ? $value <=> $wanted : null,
+            $wanted instanceof DateTimeInterface => $value instanceof DateTimeInterface ? self::milliseconds($value) <=> self::milliseconds($wanted) : null,
             default => (is_int($value) || is_float($value)) ? $value <=> $wanted : null,
         };
     }
 
-    /** A date read from its RFC 3339 text when a date is wanted; the value as it is otherwise. */
-    private static function moment(mixed $value, mixed $wanted): mixed
+    /** A moment as milliseconds since 1970 in UTC: the precision MongoDB and Elasticsearch keep. */
+    private static function milliseconds(DateTimeInterface $moment): int
     {
-        if (!$wanted instanceof DateTimeInterface || !is_string($value)) {
-            return $value;
-        }
-
-        $moment = DateTimeImmutable::createFromFormat(DateTimeInterface::RFC3339_EXTENDED, $value) ?: DateTimeImmutable::createFromFormat(DateTimeInterface::RFC3339, $value);
-
-        return $moment === false ? null : $moment;
+        return $moment->getTimestamp() * 1000 + intdiv((int) $moment->format('u'), 1000);
     }
 
     private static function matchesText(Operator $operator, mixed $value, mixed $wanted): bool
@@ -165,25 +155,46 @@ final readonly class ArrayFilter
         return 0;
     }
 
-    /** Absent and null last, in either direction; texts byte by byte; anything else by PHP's order. */
+    /** The order of two values in the sort's direction. */
     private static function order(Direction $direction, mixed $left, mixed $right): int
     {
+        $rank = self::rank($left, $right);
+
+        return $direction === Direction::Desc ? -$rank : $rank;
+    }
+
+    /** Ascending order: absent and null first, texts byte by byte, moments to the millisecond, anything else by PHP's order. */
+    private static function rank(mixed $left, mixed $right): int
+    {
         return match (true) {
-            $left === null && $right === null => 0,
-            $left === null => 1,
-            $right === null => -1,
-            default => ($direction === Direction::Desc ? -1 : 1) * (is_string($left) && is_string($right) ? strcmp($left, $right) <=> 0 : $left <=> $right),
+            $left === null || $right === null => ($left !== null) <=> ($right !== null),
+            is_string($left) && is_string($right) => strcmp($left, $right) <=> 0,
+            $left instanceof DateTimeInterface && $right instanceof DateTimeInterface => self::milliseconds($left) <=> self::milliseconds($right),
+            default => $left <=> $right,
         };
     }
 
     /**
-     * The value at the field's target, through nested arrays; null when it is absent.
+     * The value at the field's target, through nested arrays; null when it is
+     * absent. A date field's RFC 3339 text is read as its moment.
      *
      * @param array<array-key, mixed> $row
      */
     private static function read(Field $field, array $row): mixed
     {
-        return self::dig(explode('.', $field->storedAs()), $row);
+        return self::typed($field->type, self::dig(explode('.', $field->storedAs()), $row));
+    }
+
+    /** A value as the field's type reads it: a date field's RFC 3339 text becomes its moment. */
+    private static function typed(FieldType $type, mixed $value): mixed
+    {
+        return $type === FieldType::DateTime && is_string($value) ? self::moment($value) : $value;
+    }
+
+    /** The moment an RFC 3339 text names (`2026-05-01T10:00:00Z`, fractions up to microseconds); the text when it names none. */
+    private static function moment(string $text): DateTimeImmutable|string
+    {
+        return DateTimeImmutable::createFromFormat('Y-m-d\\TH:i:s.uP', $text) ?: DateTimeImmutable::createFromFormat('Y-m-d\\TH:i:sP', $text) ?: $text;
     }
 
     /** @param list<string> $path */

@@ -8,9 +8,11 @@ use Closure;
 use DateTimeImmutable;
 use KaririCode\Database\Contract\Platform;
 use KaririCode\Database\Enum\ParameterType;
+use KaririCode\Database\Platform\PostgreSqlPlatform;
 use KaririCode\QueryFilter\Ast\Condition;
 use KaririCode\QueryFilter\Ast\Group;
 use KaririCode\QueryFilter\Ast\Node;
+use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\Operator;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
 use KaririCode\QueryFilter\Policy\Field;
@@ -26,7 +28,9 @@ use KaririCode\QueryFilter\Policy\Field;
  * segment (`o.status` → `"o"."status"`). Text matches compare
  * `LOWER(column)` with a lowercase pattern whose `%`, `_` and `!` are
  * escaped with `ESCAPE '!'`, which means the same on SQLite, MySQL and
- * PostgreSQL. Groups are always parenthesised.
+ * PostgreSQL. Groups are always parenthesised. NULL sorts as the smallest
+ * value, first ascending and last descending: SQLite and MySQL sort it so
+ * themselves, PostgreSQL is told with `NULLS FIRST` and `NULLS LAST`.
  *
  * Preconditions: a placeholder function that binds the value it is given
  * and returns its placeholder.
@@ -65,6 +69,14 @@ final readonly class Predicates
         };
     }
 
+    /** The direction of a sort, with NULL as the smallest value on every platform. */
+    public function direction(Direction $direction): string
+    {
+        $nulls = $direction === Direction::Asc ? ' NULLS FIRST' : ' NULLS LAST';
+
+        return strtoupper($direction->value) . ($this->platform instanceof PostgreSqlPlatform ? $nulls : '');
+    }
+
     /** The column of a field, quoted segment by segment. */
     public function column(Field $field): string
     {
@@ -90,7 +102,7 @@ final readonly class Predicates
         return match (true) {
             is_bool($value) => ($this->bind)($value, ParameterType::BOOLEAN),
             is_int($value) => ($this->bind)($value, ParameterType::INTEGER),
-            $value instanceof DateTimeImmutable => ($this->bind)($value->format($value->format('u') === '000000' ? 'Y-m-d H:i:s' : 'Y-m-d H:i:s.u'), ParameterType::STRING),
+            $value instanceof DateTimeImmutable => ($this->bind)($value->format($value->format('v') === '000' ? 'Y-m-d H:i:s' : 'Y-m-d H:i:s.v'), ParameterType::STRING),
             default => ($this->bind)($value, ParameterType::STRING),
         };
     }

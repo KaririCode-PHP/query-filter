@@ -19,7 +19,11 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class BackendTestCase extends TestCase
 {
-    /** The ids the store returns for the query, in the order it returns them. */
+    /**
+     * The ids the store returns for the query, in the order it returns them.
+     *
+     * @return list<mixed>
+     */
     abstract protected function idsFor(Query $query): array;
 
     /**

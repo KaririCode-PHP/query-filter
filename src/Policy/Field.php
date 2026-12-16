@@ -84,14 +84,10 @@ final readonly class Field
     /** @param array<array-key, mixed> $operators */
     private static function checkOperators(array $operators, FieldType $type, bool $sortable): void
     {
-        $seen = [];
+        $taken = array_filter(array_is_list($operators) ? $operators : [null], static fn(mixed $operator): bool => $operator instanceof Operator && in_array(needle: $operator, haystack: $type->operators(), strict: true));
 
-        foreach (array_is_list($operators) ? $operators : [null] as $operator) {
-            if (!$operator instanceof Operator || !in_array(needle: $operator, haystack: $type->operators(), strict: true) || isset($seen[$operator->value])) {
-                throw PolicyException::invalidPolicy('fields', 'gives a field a list of operators its type takes, each once');
-            }
-
-            $seen[$operator->value] = true;
+        if (count($taken) !== count($operators) || count(array_unique($taken, SORT_REGULAR)) !== count($taken)) {
+            throw PolicyException::invalidPolicy('fields', 'gives a field a list of operators its type takes, each once');
         }
 
         if ($operators === [] && !$sortable) {

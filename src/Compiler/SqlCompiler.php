@@ -24,11 +24,13 @@ use KaririCode\QueryFilter\Query;
  * connection. The meaning of each operator is the one every compiler
  * shares (ADR-003): `ne` and `nin` never match NULL, text matches ignore
  * letter case through `LOWER()`, `exists` is `IS NOT NULL` or `IS NULL`.
- * A date travels in UTC as `Y-m-d H:i:s`, with `.u` when it has
- * fractions of a second, which is how SQLite compares dates as text.
+ * NULL sorts as the smallest value. A date travels in UTC as
+ * `Y-m-d H:i:s`, with `.v` when it has milliseconds, which is how SQLite
+ * compares dates kept as text.
  *
  * Preconditions: the platform of the connection the SQL runs on
- * (`SqlitePlatform`, `MySqlPlatform`, `PostgreSqlPlatform`).
+ * (`SqlitePlatform`, `MySqlPlatform`, `PostgreSqlPlatform`); a
+ * kariricode/database connection holds it as `$connection->platform`.
  *
  * Thread-safety: immutable.
  *
@@ -38,7 +40,7 @@ use KaririCode\QueryFilter\Query;
  * Example:
  *
  *     $builder = $connection->createQueryBuilder()->select('*')->from('orders', 'o');
- *     (new SqlCompiler(new PostgreSqlPlatform()))->apply($query, $builder);
+ *     (new SqlCompiler($connection->platform))->apply($query, $builder);
  *     $rows = $builder->executeQuery()->fetchAllAssociative();
  *
  * References: ADR-003; ADR-004; kariricode/database, QueryBuilder and
@@ -62,7 +64,7 @@ final readonly class SqlCompiler
         }
 
         foreach ($query->sorts as $sort) {
-            $builder->addOrderBy($predicates->column($sort->field), strtoupper($sort->direction->value));
+            $builder->addOrderBy($predicates->column($sort->field), $predicates->direction($sort->direction));
         }
 
         return $builder->setMaxResults($query->page->size)->setFirstResult($query->page->offset());
@@ -88,7 +90,7 @@ final readonly class SqlCompiler
             where: $where,
             parameters: $parameters,
             types: $types,
-            orderBy: implode(', ', array_map(static fn(Sort $sort): string => $predicates->column($sort->field) . ' ' . strtoupper($sort->direction->value), $query->sorts)),
+            orderBy: implode(', ', array_map(static fn(Sort $sort): string => $predicates->column($sort->field) . ' ' . $predicates->direction($sort->direction), $query->sorts)),
             limit: $query->page->size,
             offset: $query->page->offset(),
         );

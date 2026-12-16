@@ -14,7 +14,8 @@ namespace KaririCode\QueryFilter\Enum;
  * (ADR-003): comparisons and `ne` and `nin` never match a field that is
  * absent or null; `contains`, `starts_with` and `ends_with` ignore letter
  * case; `exists` takes true or false and is the only operator that
- * matches an absent or null field.
+ * matches an absent or null field. The enum is backed (ARFA 1.3 E-003)
+ * because the query names an operator by its value.
  *
  * Preconditions: none.
  *

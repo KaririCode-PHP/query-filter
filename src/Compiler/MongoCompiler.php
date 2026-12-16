@@ -27,7 +27,8 @@ use MongoDB\BSON\UTCDateTime;
  * the `i` option; `exists` true becomes `$ne: null` and false `$eq: null`.
  * Every group is an explicit `$and` or `$or`, so two conditions on one
  * path never merge. Dates become `MongoDB\BSON\UTCDateTime`, which needs
- * ext-mongodb.
+ * ext-mongodb. MongoDB sorts an absent or null field as the smallest
+ * value, the order the other compilers follow.
  *
  * Preconditions: ext-mongodb for a query with dates.
  *

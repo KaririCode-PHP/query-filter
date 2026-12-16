@@ -45,16 +45,16 @@ final readonly class Values
 
     private const string NUMBER = '/\A-?(?:0|[1-9][0-9]{0,38})(?:\.[0-9]{1,38})?(?:[eE][-+]?[0-9]{1,3})?\z/';
 
-    /** RFC 3339: a date, or a date and a time with its offset; seconds up to six decimals. */
     /** The parts of a date and time: a date without a time is at midnight, a time in `Z` at offset +00:00. */
-    private const array PARTS = ['y' => '', 'mo' => '', 'd' => '', 'h' => '00', 'mi' => '00', 's' => '00', 'f' => '', 'sign' => '+', 'oh' => '00', 'om' => '00'];
+    private const array PARTS = ['y' => '', 'mo' => '', 'd' => '', 'h' => '00', 'mi' => '00', 's' => '00', 'f' => '0', 'sign' => '+', 'oh' => '00', 'om' => '00'];
 
-    private const string DATE_TIME = '/\A(?<y>\d{4})-(?<mo>\d{2})-(?<d>\d{2})(?:[Tt ](?<h>\d{2}):(?<mi>\d{2}):(?<s>\d{2})(?:\.(?<f>\d{1,6}))?(?<z>[Zz]|(?<sign>[-+])(?<oh>\d{2}):(?<om>\d{2})))?\z/';
+    /** RFC 3339: a date, or a date and a time with its offset; a moment to the millisecond (ADR-003). */
+    private const string DATE_TIME = '/\A(?<y>\d{4})-(?<mo>\d{2})-(?<d>\d{2})(?:[Tt ](?<h>\d{2}):(?<mi>\d{2}):(?<s>\d{2})(?:\.(?<f>\d{1,3}))?(?<z>[Zz]|(?<sign>[-+])(?<oh>\d{2}):(?<om>\d{2})))?\z/';
 
     public function __construct(private Limits $limits) {}
 
     /**
-     * @return string|int|float|bool|DateTimeImmutable|list<string|int|float|DateTimeImmutable>
+     * @return string|int|float|bool|DateTimeImmutable|list<string|int|float|bool|DateTimeImmutable>
      *
      * @throws InvalidQueryException 4303, 4306 or 4307 for a value that does not fit
      */
@@ -68,13 +68,13 @@ final readonly class Values
     }
 
     /**
-     * @return list<string|int|float|DateTimeImmutable>
+     * @return list<string|int|float|bool|DateTimeImmutable>
      */
     private function list(Field $field, Operator $operator, mixed $raw): array
     {
         $values = is_string($raw) ? explode(',', $raw) : $raw;
 
-        if (!is_array($values) || $values === [] || !array_is_list($values)) {
+        if (!is_array($values) || !array_is_list($values)) {
             throw InvalidQueryException::invalidValue($field->name, Condition::expected($field->type, $operator));
         }
 
@@ -82,14 +82,7 @@ final readonly class Values
             throw InvalidQueryException::listTooLong($field->name, $this->limits->maxListSize);
         }
 
-        return array_map(fn(mixed $value): string|int|float|DateTimeImmutable => $this->scalar($field, $operator, $value), $values);
-    }
-
-    private function scalar(Field $field, Operator $operator, mixed $raw): string|int|float|DateTimeImmutable
-    {
-        $value = $this->one($field, $operator, $raw);
-
-        return is_bool($value) ? throw InvalidQueryException::invalidValue($field->name, Condition::expected($field->type, $operator)) : $value;
+        return array_map(fn(mixed $value): string|int|float|bool|DateTimeImmutable => $this->one($field, $operator, $value), $values);
     }
 
     private function one(Field $field, Operator $operator, mixed $raw): string|int|float|bool|DateTimeImmutable
@@ -120,9 +113,13 @@ final readonly class Values
             return $raw;
         }
 
-        $value = is_string($raw) && preg_match(self::INTEGER, $raw) === 1 ? filter_var($raw, FILTER_VALIDATE_INT) : false;
+        if (!is_string($raw) || preg_match(self::INTEGER, $raw) !== 1) {
+            return null;
+        }
 
-        return is_int($value) ? $value : null;
+        $value = filter_var($raw, FILTER_VALIDATE_INT);
+
+        return $value === false ? null : $value;
     }
 
     private static function number(mixed $raw): int|float|null
@@ -159,7 +156,7 @@ final readonly class Values
         }
 
         return self::exists($parts)
-            ? (new DateTimeImmutable("{$parts['y']}-{$parts['mo']}-{$parts['d']}T{$parts['h']}:{$parts['mi']}:{$parts['s']}." . str_pad($parts['f'], 6, '0') . "{$parts['sign']}{$parts['oh']}:{$parts['om']}"))->setTimezone(new DateTimeZone('UTC'))
+            ? (new DateTimeImmutable("{$parts['y']}-{$parts['mo']}-{$parts['d']}T{$parts['h']}:{$parts['mi']}:{$parts['s']}.{$parts['f']}{$parts['sign']}{$parts['oh']}:{$parts['om']}"))->setTimezone(new DateTimeZone('UTC'))
             : null;
     }
 
@@ -171,7 +168,7 @@ final readonly class Values
     private static function exists(array $parts): bool
     {
         return checkdate((int) $parts['mo'], (int) $parts['d'], (int) $parts['y'])
-            && (int) $parts['h'] <= 23 && (int) $parts['mi'] <= 59 && (int) $parts['s'] <= 59
-            && (int) $parts['oh'] <= 23 && (int) $parts['om'] <= 59;
+            && $parts['h'] <= 23 && $parts['mi'] <= 59 && $parts['s'] <= 59
+            && $parts['oh'] <= 23 && $parts['om'] <= 59;
     }
 }

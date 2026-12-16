@@ -33,7 +33,7 @@ final class Orders
                 new Field('items', FieldType::Integer, sortable: true),
                 new Field('paid', FieldType::Boolean),
                 new Field('created_at', FieldType::DateTime, sortable: true),
-                new Field('note', FieldType::Text),
+                new Field('note', FieldType::Text, sortable: true),
                 new Field('city', FieldType::Text),
             ],
             defaultSort: [new Sort($id)],
@@ -48,28 +48,22 @@ final class Orders
     public static function rows(): array
     {
         $rows = [
-            [1, 'paid', 'Ana Souza', 120.5, 3, true, '2026-01-05 10:00:00', 'gift', 'Fortaleza'],
-            [2, 'open', 'bia lima', 15.0, 1, false, '2026-01-06 12:30:00', null, 'Recife'],
-            [3, 'refunded', 'Caio_Melo', 300.0, 7, true, '2026-02-01 08:15:00', '100% cotton', 'Natal'],
-            [4, 'paid', 'Dora%Lins', 99.99, 2, true, '2026-02-14 23:59:59', null, 'Fortaleza'],
-            [5, 'open', 'Edu Prado', 0.0, 0, false, '2026-03-01 00:00:00', 'call before', null],
-            [6, 'cancelled', 'Fábio Reis', 45.5, 2, false, '2026-03-10 15:45:30', null, 'Crato'],
-            [7, 'paid', 'ana maria', 250.0, 5, true, '2026-04-01 09:00:00', 'Gift wrap', 'Juazeiro do Norte'],
-            [8, 'open', 'Gil*Star', 10.0, 1, false, '2026-04-15 18:20:00', 'a?b', 'Fortaleza'],
-            [9, 'paid', 'Hugo!Bang', 75.25, 3, true, '2026-05-20 11:11:11', 'back\\slash', 'Sobral'],
-            [10, 'refunded', 'Iris', 500.0, 10, true, '2026-06-30 23:00:00', 'GIFT', 'Recife'],
-            [11, 'open', 'joão', 33.33, 1, null, '2026-07-04 07:07:07', '', 'Crato'],
-            [12, 'paid', 'Ana', 120.5, 3, true, '2026-08-08 08:08:08', 'gift', 'Fortaleza'],
+            [1, 'paid', 'Ana Souza', 120.5, 3, true, self::at('2026-01-05 10:00:00'), 'gift', 'Fortaleza'],
+            [2, 'open', 'bia lima', 15.0, 1, false, self::at('2026-01-06 12:30:00'), null, 'Recife'],
+            [3, 'refunded', 'Caio_Melo', 300.0, 7, true, self::at('2026-02-01 08:15:00'), '100% cotton', 'Natal'],
+            [4, 'paid', 'Dora%Lins', 99.99, 2, true, self::at('2026-02-14 23:59:59'), null, 'Fortaleza'],
+            [5, 'open', 'Edu Prado', 0.0, 0, false, self::at('2026-03-01 00:00:00'), 'call before', null],
+            [6, 'cancelled', 'Fábio Reis', 45.5, 2, false, self::at('2026-03-10 15:45:30'), null, 'Crato'],
+            [7, 'paid', 'ana maria', 250.0, 5, true, self::at('2026-04-01 09:00:00'), 'Gift wrap', 'Juazeiro do Norte'],
+            [8, 'open', 'Gil*Star', 10.0, 1, false, self::at('2026-04-15 18:20:00'), 'a?b', 'Fortaleza'],
+            [9, 'paid', 'Hugo!Bang', 75.25, 3, true, self::at('2026-05-20 11:11:11.250'), 'back\\slash', 'Sobral'],
+            [10, 'refunded', 'Iris', 500.0, 10, true, self::at('2026-06-30 23:00:00'), 'GIFT', 'Recife'],
+            [11, 'open', 'joão', 33.33, 1, null, self::at('2026-07-04 07:07:07'), '', 'Crato'],
+            [12, 'paid', 'Ana', 120.5, 3, true, self::at('2026-08-08 08:08:08'), 'gift', 'Fortaleza'],
         ];
         $names = ['id', 'status', 'customer', 'total', 'items', 'paid', 'created_at', 'note', 'city'];
-        $utc = new DateTimeZone('UTC');
 
-        return array_map(static function (array $values) use ($names, $utc): array {
-            $row = array_combine($names, $values);
-            $row['created_at'] = new DateTimeImmutable((string) $row['created_at'], $utc);
-
-            return array_filter($row, static fn(mixed $value): bool => $value !== null);
-        }, $rows);
+        return array_map(static fn(array $values): array => array_filter(array_combine($names, $values), static fn(mixed $value): bool => $value !== null), $rows);
     }
 
     /**
@@ -111,6 +105,9 @@ final class Orders
             'a date with gte' => [['filter' => ['created_at' => ['gte' => '2026-03-01']]], [5, 6, 7, 8, 9, 10, 11, 12]],
             'a date and time with lt' => [['filter' => ['created_at' => ['lt' => '2026-02-14T23:59:59Z']]], [1, 2, 3]],
             'a date with an offset is a moment' => [['filter' => ['created_at' => '2026-02-14T20:59:59-03:00']], [4]],
+            'a date to the millisecond' => [['filter' => ['created_at' => '2026-05-20T11:11:11.25Z']], [9]],
+            'a millisecond either side' => [['filter' => ['created_at' => ['gt' => '2026-05-20T11:11:11.249Z', 'lt' => '2026-05-20T11:11:11.251Z']]], [9]],
+            'a second without its milliseconds' => [['filter' => ['created_at' => '2026-05-20T11:11:11Z']], []],
             'in on dates' => [['filter' => ['created_at' => ['in' => '2026-01-05T10:00:00Z,2026-08-08T08:08:08Z']]], [1, 12]],
             'two operators on one field' => [['filter' => ['total' => ['gte' => '100', 'lte' => '200']]], [1, 12]],
             'or' => [['filter' => ['or' => [['status' => 'refunded'], ['total' => ['lt' => '12']]]]], [3, 5, 8, 10]],
@@ -119,10 +116,24 @@ final class Orders
             'a filter and a group' => [['filter' => ['city' => 'Fortaleza', 'or' => [['paid' => 'false'], ['items' => ['gte' => '3']]]]], [1, 8, 12]],
             'sort descending with a tie broken' => [['filter' => ['status' => 'paid'], 'sort' => '-total,id'], [7, 1, 12, 4, 9]],
             'sort by text, byte order' => [['sort' => 'customer,id'], [12, 1, 3, 4, 5, 6, 8, 9, 10, 7, 2, 11]],
+            'absent and null sort first ascending' => [['sort' => 'note,id'], [2, 4, 6, 11, 3, 10, 7, 8, 9, 5, 1, 12]],
+            'absent and null sort last descending' => [['sort' => '-note,id'], [1, 12, 5, 9, 8, 7, 10, 3, 11, 2, 4, 6]],
             'a later page' => [['sort' => '-created_at', 'page' => ['number' => '2', 'size' => '5']], [7, 6, 5, 4, 3]],
             'a short page' => [['filter' => ['city' => 'Fortaleza'], 'sort' => 'id', 'page' => ['size' => '2']], [1, 4]],
             'sort by an integer, then id' => [['filter' => ['items' => ['gte' => '3']], 'sort' => '-items,id'], [10, 3, 7, 1, 9, 12]],
             'nothing matches' => [['filter' => ['status' => 'lost']], []],
         ];
+    }
+
+    /** A moment in UTC, written the way SQLite keeps it. */
+    public static function at(string $text): DateTimeImmutable
+    {
+        return new DateTimeImmutable($text, new DateTimeZone('UTC'));
+    }
+
+    /** A moment as the text SQL keeps it: `Y-m-d H:i:s`, with `.v` when it has milliseconds (SPEC-001 §5.1). */
+    public static function sql(DateTimeImmutable $moment): string
+    {
+        return $moment->format($moment->format('v') === '000' ? 'Y-m-d H:i:s' : 'Y-m-d H:i:s.v');
     }
 }

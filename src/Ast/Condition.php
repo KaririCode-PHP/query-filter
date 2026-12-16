@@ -41,7 +41,7 @@ final readonly class Condition implements Node
     public array $values;
 
     /**
-     * @param string|int|float|bool|DateTimeImmutable|list<string|int|float|DateTimeImmutable> $value
+     * @param string|int|float|bool|DateTimeImmutable|list<string|int|float|bool|DateTimeImmutable> $value
      *
      * @throws InvalidQueryException 4302 for an operator the field does not take, 4303 for a value not of its type
      */
@@ -72,7 +72,7 @@ final readonly class Condition implements Node
             FieldType::Integer => 'an integer',
             FieldType::Number => 'a number',
             FieldType::Boolean => 'true or false',
-            FieldType::DateTime => 'a date and time (RFC 3339)',
+            FieldType::DateTime => 'a date and time (RFC 3339, to the millisecond)',
         };
 
         return match (true) {

@@ -49,9 +49,13 @@ final readonly class Query
         array $sorts = [],
         public Page $page = new Page(),
     ) {
+        if (!array_is_list($sorts)) {
+            throw InvalidQueryException::invalidSort('must be a list of sorts');
+        }
+
         $names = array_map(self::name(...), $sorts);
 
-        if (!array_is_list($sorts) || count(array_unique($names)) !== count($names)) {
+        if (count(array_unique($names)) !== count($names)) {
             throw InvalidQueryException::invalidSort('names each field once');
         }
 

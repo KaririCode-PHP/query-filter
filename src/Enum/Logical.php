@@ -10,7 +10,10 @@ namespace KaririCode\QueryFilter\Enum;
 
 /**
  * `and` matches when every member of a group matches, `or` when any
- * does. The conditions at the top of a filter join with `and`.
+ * does. The conditions at the top of a filter join with `and`. The enum
+ * is backed (ARFA 1.3 E-003): the query names a group by its value
+ * (`filter[or][0][status][eq]=paid`), and MongoDB's `$and` and `$or` are
+ * the values behind a dollar sign.
  *
  * Preconditions: none.
  *

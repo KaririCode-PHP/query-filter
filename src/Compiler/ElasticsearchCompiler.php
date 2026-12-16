@@ -9,6 +9,7 @@ use KaririCode\QueryFilter\Ast\Condition;
 use KaririCode\QueryFilter\Ast\Group;
 use KaririCode\QueryFilter\Ast\Node;
 use KaririCode\QueryFilter\Ast\Sort;
+use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\Logical;
 use KaririCode\QueryFilter\Enum\Operator;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
@@ -25,8 +26,10 @@ use KaririCode\QueryFilter\Query;
  * are escaped. `ne` and `nin` also require the field to exist, so they
  * never match a document without it, as in SQL. `and` is a `bool` filter,
  * `or` a `bool` should with `minimum_should_match: 1`. Dates travel as
- * RFC 3339 in UTC, to the millisecond. Text matches and sorts on text
- * need keyword fields: point the field's target at one (`status.keyword`).
+ * RFC 3339 in UTC, to the millisecond. A sort puts documents without the
+ * field first ascending and last descending (`missing`), as the other
+ * compilers do. Text matches and sorts on text need keyword fields:
+ * point the field's target at one (`status.keyword`).
  *
  * Preconditions: none.
  *
@@ -46,7 +49,7 @@ use KaririCode\QueryFilter\Query;
 final readonly class ElasticsearchCompiler
 {
     /**
-     * @return array{query: array<string, mixed>, sort: list<array<string, array{order: string}>>, from: int, size: int}
+     * @return array{query: array<string, mixed>, sort: list<array<string, array{order: string, missing: string}>>, from: int, size: int}
      *
      * @throws InvalidQueryException 4300 for a filter node that is neither a Condition nor a Group
      */
@@ -54,7 +57,7 @@ final readonly class ElasticsearchCompiler
     {
         return [
             'query' => $query->filter === null ? ['match_all' => (object) []] : ['bool' => ['filter' => [self::node($query->filter)]]],
-            'sort' => array_map(static fn(Sort $sort): array => [$sort->field->storedAs() => ['order' => $sort->direction->value]], $query->sorts),
+            'sort' => array_map(static fn(Sort $sort): array => [$sort->field->storedAs() => ['order' => $sort->direction->value, 'missing' => $sort->direction === Direction::Asc ? '_first' : '_last']], $query->sorts),
             'from' => $query->page->offset(),
             'size' => $query->page->size,
         ];

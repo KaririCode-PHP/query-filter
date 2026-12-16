@@ -104,7 +104,7 @@ final readonly class FilterPolicy
         }
 
         foreach ($defaultSort as $sort) {
-            if (!$sort instanceof Sort || !$sort->field->sortable || ($fields[$sort->field->name] ?? null) !== $sort->field) {
+            if (!$sort instanceof Sort || ($fields[$sort->field->name] ?? null) !== $sort->field) {
                 throw PolicyException::invalidPolicy('defaultSort', 'sorts by sortable fields of the policy');
             }
         }

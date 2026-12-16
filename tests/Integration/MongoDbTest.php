@@ -36,6 +36,7 @@ final class MongoDbTest extends BackendTestCase
         }
     }
 
+    /** @return list<mixed> */
     #[\Override]
     protected function idsFor(Query $query): array
     {

@@ -29,13 +29,13 @@ namespace KaririCode\QueryFilter\Enum;
  *
  * @api
  */
-enum FieldType: string
+enum FieldType
 {
-    case Text = 'text';
-    case Integer = 'integer';
-    case Number = 'number';
-    case Boolean = 'boolean';
-    case DateTime = 'datetime';
+    case Text;
+    case Integer;
+    case Number;
+    case Boolean;
+    case DateTime;
 
     /**
      * The operators a field of the type can take; a Field takes all of them unless it names fewer.
