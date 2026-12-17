@@ -4,9 +4,12 @@ Quality record against KaririCode Specification 4.6.0 (§29.4), written from
 measured runs: the CI run of `main` at `2470373576c3a47efc718293e5043e1e7bec8cb8`
 (2026-12-17), [run 50016613142](https://github.com/KaririCode-PHP/query-filter/actions/runs/50016613142), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
-`ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
-tools locked in `devkit.lock`. The component version is 2.0.0, released
-from this revision.
+`ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`), the
+tools locked in `devkit.lock`, ext-mongodb 2.5.10 and the six stores of the
+integration suite: SQLite, PostgreSQL 16, MariaDB 10.11, MongoDB 9.0.9,
+Elasticsearch 9.6.0 and OpenSearch 3.10.1. CI repeats the suites on PHP 8.5
+with the lowest dependencies, against the same six stores. The component
+version is 2.0.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -23,7 +26,7 @@ from this revision.
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 27 file(s) in 44 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
 | Tests | `composer test` | every suite passes, none skipped in CI; failOn* set | 594 tests, 1483 assertions (unit, integration on six stores, conformance) | pass |
-| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 98%, mutation code coverage 100%, 12 escaped | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | 920 mutants: 903 killed, 12 escaped, 3 errors, 2 syntax errors; MSI 98.7%, covered MSI 98%, mutation code coverage 100% | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (8 passed, 0 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 6 examples: 4 passed, 0 failed, 2 illustrative not run. | pass |
