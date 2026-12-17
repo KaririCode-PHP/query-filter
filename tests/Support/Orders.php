@@ -6,10 +6,10 @@ namespace KaririCode\QueryFilter\Tests\Support;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use KaririCode\QueryFilter\Ast\Sort;
+use KaririCode\QueryFilter\Core\Ast\Sort;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
 
 /**
  * The fixture every backend is checked with: twelve orders whose texts

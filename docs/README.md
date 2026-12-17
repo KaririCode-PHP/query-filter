@@ -1,6 +1,6 @@
 # KaririCode\QueryFilter — Documentation
 
-Where each decision about `kariricode/query-filter` 1.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
+Where each decision about `kariricode/query-filter` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
 
 ## Architecture
 
@@ -54,11 +54,12 @@ Where each decision about `kariricode/query-filter` 1.0.0 is written down, and h
 kariricode-query-filter/
 ├── src/
 │   ├── QueryParser.php, Query.php
-│   ├── Policy/           FilterPolicy, Field, Limits
-│   ├── Ast/              Node, Condition, Group, Sort, Page
+│   ├── Core/
+│   │   ├── Policy/       FilterPolicy, Field, Limits
+│   │   ├── Ast/          Node, Condition, Group, Sort, Page
+│   │   ├── Parser/       Filters, Values (@internal)
+│   │   └── Compiler/     SqlCompiler, SqlQuery, Sql/Predicates, MongoCompiler, MongoQuery, ElasticsearchCompiler, ArrayFilter
 │   ├── Enum/             Operator, FieldType, Logical, Direction
-│   ├── Parser/           Filters, Values (@internal)
-│   ├── Compiler/         SqlCompiler, SqlQuery, Sql/Predicates, MongoCompiler, MongoQuery, ElasticsearchCompiler, ArrayFilter
 │   └── Exception/        QueryFilterCode, QueryFilterException and two exceptions
 ├── tests/
 │   ├── Unit/             the policy, the tree, the parser, each compiler's output, the exceptions

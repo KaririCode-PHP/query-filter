@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Tests\Integration;
 
-use KaririCode\Database\Connection\DefaultConnection;
+use KaririCode\Database\Core\Connection\DefaultConnection;
 use KaririCode\Database\DsnParser;
-use KaririCode\QueryFilter\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**

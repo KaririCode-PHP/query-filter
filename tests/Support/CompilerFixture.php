@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Tests\Support;
 
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 

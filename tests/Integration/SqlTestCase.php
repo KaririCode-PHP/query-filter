@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\QueryFilter\Tests\Integration;
 
 use DateTimeImmutable;
-use KaririCode\Database\Connection\ConnectionFactory;
-use KaririCode\Database\Connection\DefaultConnection;
-use KaririCode\QueryFilter\Compiler\SqlCompiler;
+use KaririCode\Database\Core\Connection\ConnectionFactory;
+use KaririCode\Database\Core\Connection\DefaultConnection;
+use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use KaririCode\QueryFilter\Tests\Support\Orders;

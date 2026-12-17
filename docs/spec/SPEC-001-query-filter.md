@@ -1,4 +1,4 @@
-# SPEC-001 — kariricode/query-filter 1.0.0
+# SPEC-001 — kariricode/query-filter 2.0.0
 
 **Status:** Accepted
 **Date:** 2026-12-16
@@ -22,28 +22,28 @@ aggregations, sparse fieldsets and cursor paging are out of scope.
 |---|---|---|
 | `QueryParser` | `@api` | reads request parameters into a `Query` against a policy |
 | `Query` | `@api` | a filter, sorts and a page |
-| `Policy\FilterPolicy` | `@api` | the fields, the limits and the default sort |
-| `Policy\Field` | `@api` | a name, a type, its operators, its target, whether it sorts |
-| `Policy\Limits` | `@api` | the bounds of a query |
-| `Ast\Node` | `@api` | a node of the filter tree |
-| `Ast\Condition` | `@api` | a field, an operator and its values |
-| `Ast\Group` | `@api` | `and` or `or` over nodes |
-| `Ast\Sort` | `@api` | a sortable field and a direction |
-| `Ast\Page` | `@api` | a number and a size |
+| `Core\Policy\FilterPolicy` | `@api` | the fields, the limits and the default sort |
+| `Core\Policy\Field` | `@api` | a name, a type, its operators, its target, whether it sorts |
+| `Core\Policy\Limits` | `@api` | the bounds of a query |
+| `Core\Ast\Node` | `@api` | a node of the filter tree |
+| `Core\Ast\Condition` | `@api` | a field, an operator and its values |
+| `Core\Ast\Group` | `@api` | `and` or `or` over nodes |
+| `Core\Ast\Sort` | `@api` | a sortable field and a direction |
+| `Core\Ast\Page` | `@api` | a number and a size |
 | `Enum\Operator` | `@api` | eq, ne, gt, gte, lt, lte, in, nin, contains, starts_with, ends_with, exists |
 | `Enum\FieldType` | `@api` | Text, Integer, Number, Boolean, DateTime |
 | `Enum\Logical` | `@api` | and, or |
 | `Enum\Direction` | `@api` | asc, desc |
-| `Compiler\SqlCompiler` | `@api` | a query applied to a kariricode/database builder, or compiled to SQL |
-| `Compiler\SqlQuery` | `@api` | the SQL fragments and their parameters |
-| `Compiler\MongoCompiler` | `@api` | a query as a MongoDB filter |
-| `Compiler\MongoQuery` | `@api` | the filter, sort, skip and limit |
-| `Compiler\ElasticsearchCompiler` | `@api` | a query as a `_search` body |
-| `Compiler\ArrayFilter` | `@api` | a query applied to rows in memory |
+| `Core\Compiler\SqlCompiler` | `@api` | a query applied to a kariricode/database builder, or compiled to SQL |
+| `Core\Compiler\SqlQuery` | `@api` | the SQL fragments and their parameters |
+| `Core\Compiler\MongoCompiler` | `@api` | a query as a MongoDB filter |
+| `Core\Compiler\MongoQuery` | `@api` | the filter, sort, skip and limit |
+| `Core\Compiler\ElasticsearchCompiler` | `@api` | a query as a `_search` body |
+| `Core\Compiler\ArrayFilter` | `@api` | a query applied to rows in memory |
 | `Exception\QueryFilterCode` | `@api` | the codes 4300–4399 |
 | `Exception\QueryFilterException` | `@api` | the marker every exception implements |
 | two exceptions in `Exception\` | `@api` | §7 |
-| `Compiler\Sql\Predicates`, `Parser\Filters`, `Parser\Values` | `@internal` | the SQL predicates; the readers of filters and values |
+| `Core\Compiler\Sql\Predicates`, `Core\Parser\Filters`, `Core\Parser\Values` | `@internal` | the SQL predicates; the readers of filters and values |
 
 2.1. Every class MUST be final, and every class but the exceptions
 readonly; no `@api` signature may expose an `@internal` type
