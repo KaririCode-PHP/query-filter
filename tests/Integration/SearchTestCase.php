@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\QueryFilter\Tests\Integration;
 
 use DateTimeImmutable;
-use KaririCode\NoSql\Driver\Search\HttpSearchConnection;
+use KaririCode\NoSql\Core\Driver\Search\HttpSearchConnection;
+use KaririCode\NoSql\Core\Search\RestSearchClient;
 use KaririCode\NoSql\Enum\Refresh;
-use KaririCode\NoSql\Search\RestSearchClient;
 use KaririCode\NoSql\ValueObject\SearchBulkAction;
 use KaririCode\NoSql\ValueObject\SearchConnectionParams;
 use KaririCode\NoSql\ValueObject\SearchHit;
-use KaririCode\QueryFilter\Compiler\ElasticsearchCompiler;
+use KaririCode\QueryFilter\Core\Compiler\ElasticsearchCompiler;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\Tests\Support\Orders;
 

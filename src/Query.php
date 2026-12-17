@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter;
 
-use KaririCode\QueryFilter\Ast\Node;
-use KaririCode\QueryFilter\Ast\Page;
-use KaririCode\QueryFilter\Ast\Sort;
+use KaririCode\QueryFilter\Core\Ast\Node;
+use KaririCode\QueryFilter\Core\Ast\Page;
+use KaririCode\QueryFilter\Core\Ast\Sort;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
 
 // ── Query ────────────────────────────────────────────────────────────

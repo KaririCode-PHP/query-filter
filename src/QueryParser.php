@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter;
 
-use KaririCode\QueryFilter\Ast\Page;
-use KaririCode\QueryFilter\Ast\Sort;
+use KaririCode\QueryFilter\Core\Ast\Page;
+use KaririCode\QueryFilter\Core\Ast\Sort;
+use KaririCode\QueryFilter\Core\Parser\Filters;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
-use KaririCode\QueryFilter\Parser\Filters;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
 
 // ── QueryParser ──────────────────────────────────────────────────────
 // Reads `filter`, `sort` and `page` from a request, against a policy.

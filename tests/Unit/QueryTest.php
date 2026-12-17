@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Tests\Unit;
 
-use KaririCode\QueryFilter\Ast\Page;
-use KaririCode\QueryFilter\Ast\Sort;
+use KaririCode\QueryFilter\Core\Ast\Page;
+use KaririCode\QueryFilter\Core\Ast\Sort;
+use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
-use KaririCode\QueryFilter\Policy\Field;
 use KaririCode\QueryFilter\Query;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;

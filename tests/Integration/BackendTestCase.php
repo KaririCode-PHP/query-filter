@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Tests\Integration;
 
-use KaririCode\QueryFilter\Compiler\ArrayFilter;
+use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use KaririCode\QueryFilter\Tests\Support\Orders;

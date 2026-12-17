@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Tests\Integration;
 
-use KaririCode\Database\Connection\DefaultConnection;
+use KaririCode\Database\Core\Connection\DefaultConnection;
 use KaririCode\Database\ValueObject\ConnectionParams;
-use KaririCode\QueryFilter\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /** The scenarios on SQLite, in memory: dates as UTC text, `Y-m-d H:i:s`, as SPEC-001 §5.1 asks. */

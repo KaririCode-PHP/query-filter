@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace KaririCode\QueryFilter\Tests\Integration;
 
 use DateTimeImmutable;
-use KaririCode\NoSql\Document\MongoDocumentClient;
-use KaririCode\NoSql\Driver\Document\MongoDbConnection;
+use KaririCode\NoSql\Core\Document\MongoDocumentClient;
+use KaririCode\NoSql\Core\Driver\Document\MongoDbConnection;
 use KaririCode\NoSql\ValueObject\DocumentConnectionParams;
 use KaririCode\NoSql\ValueObject\FindOptions;
-use KaririCode\QueryFilter\Compiler\MongoCompiler;
+use KaririCode\QueryFilter\Core\Compiler\MongoCompiler;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\Tests\Support\Orders;
 use MongoDB\BSON\UTCDateTime;

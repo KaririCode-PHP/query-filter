@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1eacd91b30f642ce2e39b5ab7072ae26",
+    "content-hash": "5b900dce66183e24c9e9095a08187fe4",
     "packages": [
         {
             "name": "kariricode/contract",
-            "version": "v2.16.0",
+            "version": "v2.16.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/contract.git",
-                "reference": "b6bd6005790a77a810baa8f2f5fef16e311803ea"
+                "reference": "021b13589816d1875a963b749d2b0559704b9015"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/b6bd6005790a77a810baa8f2f5fef16e311803ea",
-                "reference": "b6bd6005790a77a810baa8f2f5fef16e311803ea",
+                "url": "https://api.github.com/repos/KaririCode-PHP/contract/zipball/021b13589816d1875a963b749d2b0559704b9015",
+                "reference": "021b13589816d1875a963b749d2b0559704b9015",
                 "shasum": ""
             },
             "require": {
@@ -71,20 +71,20 @@
                 "issues": "https://github.com/KaririCode-PHP/contract/issues",
                 "source": "https://github.com/KaririCode-PHP/contract"
             },
-            "time": "2026-12-13T11:47:47+00:00"
+            "time": "2026-12-17T03:12:35+00:00"
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.1.7",
+            "version": "v2.1.12",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "d158652a6c3310876bd9bcbe702ef30345cec5f9"
+                "reference": "99e3a63e71a0bad1095d5d28bc4114fb3c2cce34"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/d158652a6c3310876bd9bcbe702ef30345cec5f9",
-                "reference": "d158652a6c3310876bd9bcbe702ef30345cec5f9",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/99e3a63e71a0bad1095d5d28bc4114fb3c2cce34",
+                "reference": "99e3a63e71a0bad1095d5d28bc4114fb3c2cce34",
                 "shasum": ""
             },
             "require": {
@@ -141,22 +141,22 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-16T23:13:24+00:00"
+            "time": "2026-12-17T03:12:40+00:00"
         }
     ],
     "packages-dev": [
         {
             "name": "kariricode/database",
-            "version": "v4.4.1",
+            "version": "v5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/database.git",
-                "reference": "934cc2a7598a7030f91fa88d8892770229885914"
+                "reference": "3f729b1ce4c6afc64f1632861681199565f39943"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/database/zipball/934cc2a7598a7030f91fa88d8892770229885914",
-                "reference": "934cc2a7598a7030f91fa88d8892770229885914",
+                "url": "https://api.github.com/repos/KaririCode-PHP/database/zipball/3f729b1ce4c6afc64f1632861681199565f39943",
+                "reference": "3f729b1ce4c6afc64f1632861681199565f39943",
                 "shasum": ""
             },
             "require": {
@@ -208,28 +208,28 @@
             "description": "SQL Database Abstraction Layer (DBAL) for the KaririCode ecosystem — driver-agnostic connections, middleware pipeline, query builder, platform dialects, type system, result caching, and semantic exceptions.",
             "support": {
                 "issues": "https://github.com/KaririCode-PHP/database/issues",
-                "source": "https://github.com/KaririCode-PHP/database/tree/v4.4.1"
+                "source": "https://github.com/KaririCode-PHP/database/tree/v5.0.0"
             },
-            "time": "2026-12-16T18:56:06+00:00"
+            "time": "2026-12-17T03:38:47+00:00"
         },
         {
             "name": "kariricode/nosql",
-            "version": "v4.2.0",
+            "version": "v5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/nosql.git",
-                "reference": "6850a818fd0c8c1092d3945cdeeaec9553fafa93"
+                "reference": "caf3802ece64016c4ce6d2a64b8029363ab59822"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/nosql/zipball/6850a818fd0c8c1092d3945cdeeaec9553fafa93",
-                "reference": "6850a818fd0c8c1092d3945cdeeaec9553fafa93",
+                "url": "https://api.github.com/repos/KaririCode-PHP/nosql/zipball/caf3802ece64016c4ce6d2a64b8029363ab59822",
+                "reference": "caf3802ece64016c4ce6d2a64b8029363ab59822",
                 "shasum": ""
             },
             "require": {
                 "kariricode/contract": "^2.14.1",
                 "kariricode/exception": "^2.1.4",
-                "kariricode/service-client": "^4.2",
+                "kariricode/service-client": "^5.0",
                 "php": "^8.4",
                 "psr/event-dispatcher": "^1.0"
             },
@@ -258,7 +258,7 @@
                     "error-code-range": "NS 6200–6399"
                 },
                 "branch-alias": {
-                    "dev-main": "4.x-dev"
+                    "dev-main": "5.x-dev"
                 }
             },
             "autoload": {
@@ -302,20 +302,20 @@
                 "security": "https://github.com/KaririCode-PHP/nosql/security/policy",
                 "source": "https://github.com/KaririCode-PHP/nosql"
             },
-            "time": "2026-12-16T22:28:43+00:00"
+            "time": "2026-12-17T08:57:19+00:00"
         },
         {
             "name": "kariricode/service-client",
-            "version": "v4.2.0",
+            "version": "v5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/service-client.git",
-                "reference": "83109f8b921cab3606934be961a99a1d419bff52"
+                "reference": "d6c6a0d1e9a3fa559ef51b534ddc01c3b16b36d1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/service-client/zipball/83109f8b921cab3606934be961a99a1d419bff52",
-                "reference": "83109f8b921cab3606934be961a99a1d419bff52",
+                "url": "https://api.github.com/repos/KaririCode-PHP/service-client/zipball/d6c6a0d1e9a3fa559ef51b534ddc01c3b16b36d1",
+                "reference": "d6c6a0d1e9a3fa559ef51b534ddc01c3b16b36d1",
                 "shasum": ""
             },
             "require": {
@@ -343,7 +343,7 @@
                     "error-code-range": "SC 6400–6499"
                 },
                 "branch-alias": {
-                    "dev-main": "4.x-dev"
+                    "dev-main": "5.x-dev"
                 }
             },
             "autoload": {
@@ -381,7 +381,7 @@
                 "security": "https://github.com/KaririCode-PHP/service-client/blob/main/SECURITY.md",
                 "source": "https://github.com/KaririCode-PHP/service-client"
             },
-            "time": "2026-12-13T01:18:49+00:00"
+            "time": "2026-12-17T03:40:33+00:00"
         },
         {
             "name": "mongodb/mongodb",

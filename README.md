@@ -79,8 +79,8 @@ operator means the same on every one of them.
 
 PHP ^8.4 with ext-mbstring, and `kariricode/exception` ^2.1.7 (the family
 bases and the QF block of codes, which 2.1.7 registers). For the compilers:
-`kariricode/database` ^4.4 for `SqlCompiler`; ext-mongodb for dates in
-`MongoCompiler`; `kariricode/nosql` ^4.2 to run MongoDB filters and search
+`kariricode/database` ^5.0 for `SqlCompiler`; ext-mongodb for dates in
+`MongoCompiler`; `kariricode/nosql` ^5.0 to run MongoDB filters and search
 bodies, or any client of those stores.
 
 ## Installation
@@ -96,11 +96,11 @@ result applied to rows in memory. The same `Query` compiles for SQL,
 MongoDB or Elasticsearch ([Compilers](#compilers)).
 
 ```php
-use KaririCode\QueryFilter\Compiler\ArrayFilter;
+use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
 use KaririCode\QueryFilter\QueryParser;
 
 $policy = new FilterPolicy([
@@ -165,13 +165,13 @@ Entries of `filter` join with `and`; groups nest up to `maxDepth`.
 ## Policies and limits
 
 ```php
-use KaririCode\QueryFilter\Ast\Sort;
+use KaririCode\QueryFilter\Core\Ast\Sort;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+use KaririCode\QueryFilter\Core\Policy\Limits;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
-use KaririCode\QueryFilter\Policy\Limits;
 
 $createdAt = new Field('created_at', FieldType::DateTime, sortable: true);
 $policy = new FilterPolicy(
@@ -205,12 +205,12 @@ platform. `compile()` returns the fragments and their parameters for SQL
 of the application's own.
 
 ```php
-use KaririCode\Database\Connection\ConnectionFactory;
+use KaririCode\Database\Core\Connection\ConnectionFactory;
 use KaririCode\Database\ValueObject\ConnectionParams;
-use KaririCode\QueryFilter\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
 use KaririCode\QueryFilter\QueryParser;
 
 $connection = (new ConnectionFactory())->createConnection(new ConnectionParams(driver: 'pdo_sqlite', database: ':memory:'));
@@ -237,9 +237,9 @@ client's filter can only narrow it.
 
 ```php
 // illustrative — needs a MongoDB server and ext-mongodb
-use KaririCode\NoSql\Document\MongoDocumentClient;
+use KaririCode\NoSql\Core\Document\MongoDocumentClient;
 use KaririCode\NoSql\ValueObject\FindOptions;
-use KaririCode\QueryFilter\Compiler\MongoCompiler;
+use KaririCode\QueryFilter\Core\Compiler\MongoCompiler;
 
 $mongo = (new MongoCompiler())->compile($query);
 $orders = $client->find('orders', $mongo->filter, new FindOptions(sort: $mongo->sort, limit: $mongo->limit, skip: $mongo->skip));
@@ -252,7 +252,7 @@ plain array, so any MongoDB client runs it.
 
 ```php
 // illustrative — needs an Elasticsearch or OpenSearch server
-use KaririCode\QueryFilter\Compiler\ElasticsearchCompiler;
+use KaririCode\QueryFilter\Core\Compiler\ElasticsearchCompiler;
 
 $result = $search->search('orders', (new ElasticsearchCompiler())->compile($query));
 ```
@@ -303,11 +303,11 @@ fields that hold arrays, keyword mappings.
 | Path | Files | Role |
 |---|---|---|
 | `src` | 2 | `QueryParser`, `Query` |
-| `src/Policy` | 3 | `FilterPolicy`, `Field`, `Limits` |
-| `src/Ast` | 5 | `Node`, `Condition`, `Group`, `Sort`, `Page` |
+| `src/Core/Policy` | 3 | `FilterPolicy`, `Field`, `Limits` |
+| `src/Core/Ast` | 5 | `Node`, `Condition`, `Group`, `Sort`, `Page` |
 | `src/Enum` | 4 | `Operator`, `FieldType`, `Logical`, `Direction` |
-| `src/Parser` | 2 | the readers of filters and values (`@internal`) |
-| `src/Compiler` | 7 | `SqlCompiler` with `SqlQuery` and `Sql\Predicates`, `MongoCompiler` with `MongoQuery`, `ElasticsearchCompiler`, `ArrayFilter` |
+| `src/Core/Parser` | 2 | the readers of filters and values (`@internal`) |
+| `src/Core/Compiler` | 7 | `SqlCompiler` with `SqlQuery` and `Sql\Predicates`, `MongoCompiler` with `MongoQuery`, `ElasticsearchCompiler`, `ArrayFilter` |
 | `src/Exception` | 4 | `QueryFilterCode`, `QueryFilterException` and two exceptions |
 | `tests` | 28 | Unit, Integration (six stores), Conformance, Support |
 
@@ -361,11 +361,11 @@ An API answers `InvalidQueryException` with 400 and `PolicyException` with
 | QF-4371 | `ExtensionMissing` | `PolicyException` (Configuration) | ext-mongodb missing for a date in a MongoDB filter |
 
 ```php
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
-use KaririCode\QueryFilter\Policy\Field;
-use KaririCode\QueryFilter\Policy\FilterPolicy;
 use KaririCode\QueryFilter\QueryParser;
 
 $parser = new QueryParser(new FilterPolicy([new Field('total', FieldType::Number)]));
@@ -397,15 +397,15 @@ The ASVS 5.0 requirements the package touches, with the tests behind them:
 
 ## Compatibility
 
-The 24 `@api` types are covered: within 1.x, a release does not remove or
+The 24 `@api` types are covered: within 2.x, a release does not remove or
 rename a type, a public method, a public property, a constant or an enum
 case, and does not change a signature in a way that breaks a caller
 (KaririCode Specification 4.6 §32.3). The promise also covers the request
 syntax, the codes of `QueryFilterCode`, the values of the backed enums and
 the meaning of each operator on each store. Message texts, the SQL text
 and the shape of the MongoDB and Elasticsearch documents beyond their
-meaning are not part of it; `Compiler\Sql\Predicates`, `Parser\Filters`
-and `Parser\Values` are `@internal`.
+meaning are not part of it; `Core\Compiler\Sql\Predicates`, `Core\Parser\Filters`
+and `Core\Parser\Values` are `@internal`.
 
 ## Development
 
@@ -451,7 +451,7 @@ documentation, its links and their anchors.
 
 ## Documentation
 
-- [SPEC-001: kariricode/query-filter 1.0.0](docs/spec/SPEC-001-query-filter.md)
+- [SPEC-001: kariricode/query-filter 2.0.0](docs/spec/SPEC-001-query-filter.md)
 - [Architecture decision records](docs/adr) (5)
 - [QD-V460-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\QueryFilter — Documentation](docs/README.md)
