@@ -29,6 +29,9 @@ names and their code, and only their namespaces change.
   folders the same way.
 - The tests run against kariricode/nosql ^5.0, which moved its folders
   the same way.
+- The lock moves to kariricode/contract 2.16.1, kariricode/database
+  5.0.0, kariricode/exception 2.1.12, kariricode/nosql 5.0.0 and
+  kariricode/service-client 5.0.0.
 
 ### Added
 
