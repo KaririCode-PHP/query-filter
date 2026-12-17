@@ -193,8 +193,9 @@ when it is a plain name, and never a value (ExceptionsTest).
 file, section markers, the tiers, that no `@api` signature exposes an
 `@internal` type, final and readonly classes without hooks, no static
 state, typed constants, names, no getters, setters, serializers or magic
-methods, no `object` parameter, pure enums unless an outside contract
-reads their values (E-003), patterns anchored with `\z`, no `@`, debug or
+methods, no `object` parameter, named arguments in every call of three or
+more (§30), pure enums unless an outside contract reads their values
+(E-003), patterns anchored with `\z`, no `@`, debug or
 duck-typing calls, exceptions on their family bases built by named
 constructors, the imports of each outside namespace, the five docblock
 criteria, the ADR and SPEC references, the ADR sections, the runtime

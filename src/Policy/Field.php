@@ -57,7 +57,7 @@ final readonly class Field
             throw PolicyException::invalidPolicy('fields', 'names fields and targets by one to four dot-separated identifiers of letters, digits and "_"');
         }
 
-        self::checkOperators($operators ?? $type->operators(), $type, $sortable);
+        self::checkOperators(operators: $operators ?? $type->operators(), type: $type, sortable: $sortable);
     }
 
     /**
