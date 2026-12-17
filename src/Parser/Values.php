@@ -62,8 +62,8 @@ final readonly class Values
     {
         return match (true) {
             $operator === Operator::Exists => self::flag($raw) ?? throw InvalidQueryException::invalidValue($field->name, 'true or false'),
-            $operator->takesList() => $this->list($field, $operator, $raw),
-            default => $this->one($field, $operator, $raw),
+            $operator->takesList() => $this->list(field: $field, operator: $operator, raw: $raw),
+            default => $this->one(field: $field, operator: $operator, raw: $raw),
         };
     }
 
@@ -82,7 +82,7 @@ final readonly class Values
             throw InvalidQueryException::listTooLong($field->name, $this->limits->maxListSize);
         }
 
-        return array_map(fn(mixed $value): string|int|float|bool|DateTimeImmutable => $this->one($field, $operator, $value), $values);
+        return array_map(fn(mixed $value): string|int|float|bool|DateTimeImmutable => $this->one(field: $field, operator: $operator, raw: $value), $values);
     }
 
     private function one(Field $field, Operator $operator, mixed $raw): string|int|float|bool|DateTimeImmutable

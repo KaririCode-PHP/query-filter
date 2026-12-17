@@ -66,7 +66,7 @@ final readonly class FilterPolicy
         }
 
         $this->fields = $byName;
-        self::checkDefaultSort($defaultSort, $byName, $limits);
+        self::checkDefaultSort(defaultSort: $defaultSort, fields: $byName, limits: $limits);
     }
 
     /**

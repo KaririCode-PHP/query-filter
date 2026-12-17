@@ -58,7 +58,7 @@ final readonly class Condition implements Node
         $checked = [];
 
         foreach (array_is_list($values) ? $values : [] as $one) {
-            $checked[] = self::checked($field->type, $operator, $one) ?? throw InvalidQueryException::invalidValue($field->name, self::expected($field->type, $operator));
+            $checked[] = self::checked(type: $field->type, operator: $operator, value: $one) ?? throw InvalidQueryException::invalidValue($field->name, self::expected($field->type, $operator));
         }
 
         $this->values = $checked === [] ? throw InvalidQueryException::invalidValue($field->name, self::expected($field->type, $operator)) : $checked;

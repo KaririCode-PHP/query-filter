@@ -73,7 +73,7 @@ final readonly class Filters
         $nodes = [];
 
         foreach (array_keys($filter) as $key) {
-            array_push($nodes, ...$this->entry((string) $key, $filter[$key], $depth));
+            array_push($nodes, ...$this->entry(key: (string) $key, value: $filter[$key], depth: $depth));
         }
 
         return match (count($nodes)) {
@@ -88,7 +88,7 @@ final readonly class Filters
     {
         $logical = Logical::tryFrom($key);
 
-        return $logical === null ? $this->conditions($this->policy->field($key), $value) : [$this->group($logical, $value, $depth + 1)];
+        return $logical === null ? $this->conditions($this->policy->field($key), $value) : [$this->group(logical: $logical, members: $value, depth: $depth + 1)];
     }
 
     private function group(Logical $logical, mixed $members, int $depth): Node
@@ -110,7 +110,7 @@ final readonly class Filters
     private function conditions(Field $field, mixed $value): array
     {
         if (!is_array($value)) {
-            return [new Condition($field, Operator::Eq, $this->values->read($field, Operator::Eq, $value))];
+            return [new Condition(field: $field, operator: Operator::Eq, value: $this->values->read(field: $field, operator: Operator::Eq, raw: $value))];
         }
 
         if ($value === [] || array_is_list($value)) {
@@ -121,7 +121,7 @@ final readonly class Filters
 
         foreach (array_keys($value) as $name) {
             $operator = Operator::tryFrom((string) $name) ?? throw InvalidQueryException::operatorNotAllowed($field->name, (string) $name);
-            $conditions[] = new Condition($field, $operator, $this->values->read($field, $operator, $value[$name]));
+            $conditions[] = new Condition(field: $field, operator: $operator, value: $this->values->read(field: $field, operator: $operator, raw: $value[$name]));
         }
 
         return $conditions;

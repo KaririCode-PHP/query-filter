@@ -68,7 +68,7 @@ final readonly class ArrayFilter
         }
 
         if ($query->sorts !== []) {
-            usort($kept, static fn(array $a, array $b): int => self::compareRows($query->sorts, $a, $b));
+            usort($kept, static fn(array $a, array $b): int => self::compareRows(sorts: $query->sorts, a: $a, b: $b));
         }
 
         return array_slice($kept, $query->page->offset(), $query->page->size);
@@ -100,7 +100,7 @@ final readonly class ArrayFilter
             Operator::Gte => ($compared[0] ?? -1) >= 0,
             Operator::Lt => ($compared[0] ?? 1) < 0,
             Operator::Lte => ($compared[0] ?? 1) <= 0,
-            default => self::matchesText($condition->operator, $value, $condition->values[0]),
+            default => self::matchesText(operator: $condition->operator, value: $value, wanted: $condition->values[0]),
         };
     }
 
@@ -145,7 +145,7 @@ final readonly class ArrayFilter
     private static function compareRows(array $sorts, array $a, array $b): int
     {
         foreach ($sorts as $sort) {
-            $order = self::order($sort->direction, self::read($sort->field, $a), self::read($sort->field, $b));
+            $order = self::order(direction: $sort->direction, left: self::read($sort->field, $a), right: self::read($sort->field, $b));
 
             if ($order !== 0) {
                 return $order;
