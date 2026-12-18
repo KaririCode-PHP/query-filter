@@ -14,7 +14,7 @@ against a policy into a `Query`, and compiles the query for SQL through
 kariricode/database, for MongoDB, for Elasticsearch and OpenSearch, or
 applies it to rows in memory. It opens no connection, reads no schema and
 runs no query (ADR-001). Full-text search, joins and relations,
-aggregations, sparse fieldsets and cursor paging are out of scope.
+aggregations and sparse fieldsets are out of scope. HTTP cursor tokens are out of scope. Experimental integer keyset traversal is described in §4.1.
 
 ## 2. Types
 
@@ -102,6 +102,32 @@ field once; without `sort` the policy's default sort applies
 size MUST NOT exceed `maxPageSize`, and the page MUST end within the first
 `maxWindow` results; without them the page is the first, of
 `defaultPageSize` (QueryParserTest, PageTest).
+
+### 4.1. Experimental keyset traversal (ADR-008)
+
+The opt-in SeekQuery adapter transforms a Query and KeysetPage into a
+portable Query with offset zero and a one-row continuation probe.
+The original offset API is unchanged.
+
+- The application MUST guarantee non-null integer sort keys and declare
+  a unique immutable final sort key. The adapter checks the declared name,
+  not database uniqueness or nullability.
+- Sort targets MUST be distinct; boundary arity MUST match the effective
+  sort list. Boundary values MUST be integers.
+- The adapter MUST enforce maxSorts, maxPageSize and maxWindow, including
+  the extra probe row for maxWindow.
+- Seek predicates MUST use authorized Condition operators: equality for
+  preceding keys and strict greater/less comparison for the current key.
+  The original filter MUST remain conjoined with the seek predicate.
+- Backward traversal reverses every sort direction. SeekResult trims the
+  extra row before restoring presentation order.
+- hasMore refers only to the requested traversal direction.
+- No snapshot consistency, opaque token security or native search_after
+  support is claimed by this experimental adapter.
+
+Acceptance requires cross-store equivalence, offset regression tests and
+the pinned DevKit assurance profile. Until those gates pass, this section
+describes a candidate feature, not an accepted production capability.
 
 ## 5. Compilers
 
