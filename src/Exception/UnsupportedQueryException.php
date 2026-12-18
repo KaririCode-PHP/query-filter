@@ -73,4 +73,13 @@ final class UnsupportedQueryException extends ConfigurationException implements 
     {
         return new self('A page number and size are 1 or more, and the offset fits in an int.');
     }
+    public static function invalidSeekBoundary(): self
+    {
+        return new self('A seek boundary holds a non-empty list of integer keys.');
+    }
+
+    public static function invalidSeekSize(): self
+    {
+        return new self('A seek page size is positive and leaves room for a continuation probe.');
+    }
 }
