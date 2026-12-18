@@ -105,6 +105,7 @@ final class FieldTest extends TestCase
     {
         self::assertSame($name, self::assertRefused(static fn(): Field => new Field($name, FieldType::Text), 'is not one to four dot-separated identifiers of letters, digits and "_".')->name);
         self::assertSame($name, self::assertRefused(static fn(): Field => new Field('field', FieldType::Text, target: $name), 'is not one to four dot-separated identifiers')->name);
+        self::assertSame($name, self::assertRefused(static fn(): Field => new Field($name, FieldType::Text, target: 'stored_as'), 'is not one to four dot-separated identifiers')->name, 'a valid target does not excuse the name');
     }
 
     #[Test]
