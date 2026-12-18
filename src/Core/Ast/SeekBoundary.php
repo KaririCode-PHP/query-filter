@@ -6,6 +6,10 @@ namespace KaririCode\QueryFilter\Core\Ast;
 
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 
+// ── Ast: SeekBoundary ────────────────────────────────────────────────
+// Where a seek resumes: one integer key for each sort.
+// ─────────────────────────────────────────────────────────────────────
+
 /**
  * Typed integer keys in effective sort order.
  *
@@ -26,14 +30,10 @@ final readonly class SeekBoundary
     /** @param list<int> $keys */
     public function __construct(array $keys)
     {
-        if ($keys === [] || !array_is_list($keys)) {
+        // The keys come from a cursor the application decoded: the types are
+        // checked here, not trusted from the docblock.
+        if ($keys === [] || !array_is_list($keys) || array_any($keys, static fn(mixed $key): bool => !is_int($key))) {
             throw UnsupportedQueryException::invalidSeekBoundary();
-        }
-
-        foreach ($keys as $key) {
-            if (!is_int($key)) {
-                throw UnsupportedQueryException::invalidSeekBoundary();
-            }
         }
 
         $this->keys = $keys;

@@ -325,7 +325,7 @@ final class SpecConformanceTest extends TestCase
             }
         }
 
-        self::assertSame(5, $enums);
+        self::assertSame(6, $enums);
     }
 
     /** A pattern anchors its end with `\z`: `$` also matches before a trailing newline. */

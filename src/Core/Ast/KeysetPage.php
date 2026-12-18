@@ -7,6 +7,10 @@ namespace KaririCode\QueryFilter\Core\Ast;
 use KaririCode\QueryFilter\Enum\SeekDirection;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 
+// ── Ast: KeysetPage ──────────────────────────────────────────────────
+// Which slice a seek wants: a size, a boundary and a direction.
+// ─────────────────────────────────────────────────────────────────────
+
 /**
  * A requested seek slice; a null boundary starts traversal.
  *

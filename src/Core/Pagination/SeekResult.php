@@ -8,6 +8,10 @@ use KaririCode\QueryFilter\Core\Ast\KeysetPage;
 use KaririCode\QueryFilter\Enum\SeekDirection;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 
+// ── Pagination: SeekResult ───────────────────────────────────────────
+// The rows of a seek in presentation order, and whether more follow.
+// ─────────────────────────────────────────────────────────────────────
+
 /**
  * A seek slice in presentation order and its continuation indicator.
  *
@@ -31,7 +35,7 @@ final readonly class SeekResult
     public function __construct(KeysetPage $page, array $rows)
     {
         if (!array_is_list($rows) || count($rows) > $page->probeSize()) {
-            throw UnsupportedQueryException::invalidSeekSize();
+            throw UnsupportedQueryException::invalidSeekRows();
         }
 
         $this->hasMore = count($rows) > $page->size;

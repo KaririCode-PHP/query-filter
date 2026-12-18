@@ -366,7 +366,7 @@ API answers `InvalidQueryException` with 400, and `PolicyException` and
 | QF-4309 | `InvalidPage` | `InvalidPageException` | `InvalidQueryException` | Validation | `unknownMember()`, `numberNotCount()`, `sizeNotCount()`, `sizeAboveLimit()`, `beyondWindow()` |
 | QF-4370 | `InvalidPolicy` | `InvalidPolicyException` | `PolicyException` | Configuration | `noFields()`, `notAFieldList()`, `malformedName()`, `operatorsNotOfType()`, `fieldWithoutUse()`, `defaultSortTooLong()`, `defaultSortNotOfPolicy()`, `limitBelowOne()`, `limitsOutOfOrder()` |
 | QF-4371 | `ExtensionMissing` | `ExtensionMissingException` | `PolicyException` | Configuration | `mongodbForDates()` |
-| QF-4372 | `UnsupportedQuery` | `UnsupportedQueryException` | — | Configuration | `foreignNode()`, `groupWithoutNodes()`, `sortsNotAList()`, `pageOutOfRange()` |
+| QF-4372 | `UnsupportedQuery` | `UnsupportedQueryException` | — | Configuration | `foreignNode()`, `groupWithoutNodes()`, `sortsNotAList()`, `pageOutOfRange()`, `invalidSeekBoundary()`, `invalidSeekSize()`, `invalidSeekSorts()`, `seekBeyondLimits()`, `invalidSeekRows()` |
 
 ```php
 use KaririCode\QueryFilter\Core\Policy\Field;
