@@ -15,7 +15,7 @@ use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Core\Compiler\Sql\Predicates;
 use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
 use KaririCode\QueryFilter\Core\Compiler\SqlQuery;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\Tests\Support\CompilerFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -121,7 +121,7 @@ final class SqlCompilerTest extends TestCase
     #[Test]
     public function aNodeOfAnotherKindIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'));
+        $this->expectExceptionObject(UnsupportedQueryException::foreignNode());
 
         (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(new Query(new class implements Node {}));
     }

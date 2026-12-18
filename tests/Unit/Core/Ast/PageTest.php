@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\QueryFilter\Tests\Unit\Core\Ast;
 
 use KaririCode\QueryFilter\Core\Ast\Page;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -37,8 +37,8 @@ final class PageTest extends TestCase
             try {
                 new Page($number, $size);
                 self::fail("page {$number} of {$size}");
-            } catch (InvalidQueryException $error) {
-                self::assertSame('[QF_4309] The page number and size must be 1 or more.', $error->getMessage());
+            } catch (UnsupportedQueryException $error) {
+                self::assertSame('[QF_4372] A page number and size are 1 or more, and the offset fits in an int.', $error->getMessage());
             }
         }
     }

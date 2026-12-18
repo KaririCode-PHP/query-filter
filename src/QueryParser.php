@@ -7,10 +7,11 @@ namespace KaririCode\QueryFilter;
 use KaririCode\QueryFilter\Core\Ast\Page;
 use KaririCode\QueryFilter\Core\Ast\Sort;
 use KaririCode\QueryFilter\Core\Parser\Filters;
-use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\Direction;
+use KaririCode\QueryFilter\Exception\InvalidPageException;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
 
 // ── QueryParser ──────────────────────────────────────────────────────
 // Reads `filter`, `sort` and `page` from a request, against a policy.
@@ -76,11 +77,11 @@ final readonly class QueryParser
         $keys = is_string($sort) ? explode(',', $sort) : $sort;
 
         if (!is_array($keys) || $keys === [] || !array_is_list($keys)) {
-            throw InvalidQueryException::invalidSort('must be one or more field names, separated by commas');
+            throw InvalidSortException::malformed();
         }
 
         if (count($keys) > $this->policy->limits->maxSorts) {
-            throw InvalidQueryException::invalidSort("holds more than {$this->policy->limits->maxSorts} fields");
+            throw InvalidSortException::aboveLimit($this->policy->limits->maxSorts);
         }
 
         return array_map($this->sort(...), $keys);
@@ -90,7 +91,7 @@ final readonly class QueryParser
     {
         $descending = is_string($key) && str_starts_with($key, '-');
         $name = is_string($key) ? ($descending ? substr($key, 1) : $key) : '';
-        $field = $this->policy->fields[$name] ?? throw InvalidQueryException::invalidSort(preg_match(Field::NAME, $name) === 1 ? "names \"{$name}\", which is not a field" : 'names something that is not a field');
+        $field = $this->policy->fields[$name] ?? throw InvalidSortException::unknownField($name);
 
         return new Sort($field, $descending ? Direction::Desc : Direction::Asc);
     }
@@ -100,15 +101,15 @@ final readonly class QueryParser
         $limits = $this->policy->limits;
 
         if (!is_array($page) || array_diff(array_keys($page), ['number', 'size']) !== []) {
-            throw InvalidQueryException::invalidPage('takes only page[number] and page[size]');
+            throw InvalidPageException::unknownMember();
         }
 
-        $number = self::count($page['number'] ?? 1) ?? throw InvalidQueryException::invalidPage('number must be a whole number from 1');
-        $size = self::count($page['size'] ?? $limits->defaultPageSize) ?? throw InvalidQueryException::invalidPage('size must be a whole number from 1');
+        $number = self::count($page['number'] ?? 1) ?? throw InvalidPageException::numberNotCount();
+        $size = self::count($page['size'] ?? $limits->defaultPageSize) ?? throw InvalidPageException::sizeNotCount();
 
         return match (true) {
-            $size > $limits->maxPageSize => throw InvalidQueryException::invalidPage("size must be at most {$limits->maxPageSize}"),
-            $number > intdiv($limits->maxWindow, $size) => throw InvalidQueryException::invalidPage("must end within the first {$limits->maxWindow} results"),
+            $size > $limits->maxPageSize => throw InvalidPageException::sizeAboveLimit($limits->maxPageSize),
+            $number > intdiv($limits->maxWindow, $size) => throw InvalidPageException::beyondWindow($limits->maxWindow),
             default => new Page($number, $size),
         };
     }

@@ -1,8 +1,8 @@
-# SPEC-001 — kariricode/query-filter 2.0.0
+# SPEC-001 — kariricode/query-filter 3.0.0
 
 **Status:** Accepted
-**Date:** 2026-12-16
-**Specification:** KaririCode Specification 4.6.0, ARFA 1.3 level 1
+**Date:** 2026-12-18 (first written 2026-12-16)
+**Specification:** KaririCode Specification 4.8.1, ARFA 1.3 level 1
 
 The normative behaviour of the package. "MUST" and "MUST NOT" are used as in
 RFC 2119; each rule names the test class that checks it.
@@ -42,7 +42,8 @@ aggregations, sparse fieldsets and cursor paging are out of scope.
 | `Core\Compiler\ArrayFilter` | `@api` | a query applied to rows in memory |
 | `Exception\QueryFilterCode` | `@api` | the codes 4300–4399 |
 | `Exception\QueryFilterException` | `@api` | the marker every exception implements |
-| two exceptions in `Exception\` | `@api` | §7 |
+| `Exception\InvalidQueryException`, `Exception\PolicyException` | `@api` | interfaces of the codes 4300–4309 and 4370–4371, the 2.x names (ADR-006) |
+| thirteen final exceptions in `Exception\`, one per code | `@api` | §7 |
 | `Core\Compiler\Sql\Predicates`, `Core\Parser\Filters`, `Core\Parser\Values` | `@internal` | the SQL predicates; the readers of filters and values |
 
 2.1. Every class MUST be final, and every class but the exceptions
@@ -105,7 +106,7 @@ size MUST NOT exceed `maxPageSize`, and the page MUST end within the first
 ## 5. Compilers
 
 Each compiler MUST give every operator the meaning of ADR-003, and MUST
-refuse a node that is neither a `Condition` nor a `Group` (QF_4300). The
+refuse a node that is neither a `Condition` nor a `Group` (QF_4372). The
 integration suite runs the 48 scenarios of `Orders` on each store and
 compares the ids with `ArrayFilter`'s (SqliteTest, PostgreSqlTest,
 MySqlTest, MongoDbTest, ElasticsearchTest, OpenSearchTest).
@@ -181,11 +182,19 @@ What a store's own setting decides, stated rather than hidden:
 
 ## 7. Errors
 
-Codes 4300–4399, prefix QF; the layout, the exceptions and their families
-are in ADR-005 and the README (ExceptionsTest, CodeBlockRegistryTest).
+Codes 4300–4399, prefix QF; the layout and the families are in ADR-005,
+each code's final class and its named constructors in ADR-006 and the
+README (ExceptionsTest, NamedConstructorsTest, CodeBlockRegistryTest).
 
-7.1. A message MUST repeat a field or an operator the client sent only
-when it is a plain name, and never a value (ExceptionsTest).
+7.1. A message MUST NOT repeat anything the client sent, a field or an
+operator included: those are typed data (`$field`, `$operator`) of the
+failure (ExceptionsTest).
+
+7.2. A query object only the application's code builds of the wrong form,
+a node other than `Condition` and `Group`, a `Group` without nodes, sorts
+that are not a list of `Sort` or a `Page` below one, MUST fail with
+QF_4372, a Configuration failure (GroupTest, PageTest, QueryTest, the
+compiler tests).
 
 ## 8. Conformance
 

@@ -4,6 +4,50 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] — 2026-12-18
+
+Conformance with KaririCode Specification 4.8.1: each failure has its own
+final class (ADR-006), and an instruction lane keeps the work of reading
+and compiling a query (ADR-007). The request syntax, the policy, the codes
+and the meaning of every operator on every store are as before. The
+README's "Upgrading from 2.x" maps every 2.x named constructor.
+
+### Changed
+
+- **Breaking:** one final class per code (§8.4, E-073, E-074; ADR-006):
+  thirteen classes, such as `UnknownFieldException` (4301),
+  `InvalidValueException` (4303), `InvalidSortException` (4308) and
+  `InvalidPolicyException` (4370), built by thirty-five named constructors,
+  one per rule, that take no text from their callers.
+  `InvalidQueryException` and `PolicyException` become interfaces of their
+  codes, so a `catch` of them keeps working.
+- **Breaking:** a compiler given a node other than `Condition` and
+  `Group`, a `Group` without nodes, a `Query` whose sorts are not a list of
+  `Sort` and a `Page` below one throw the new
+  `UnsupportedQueryException` (4372, Configuration; E-076): only the
+  application's code builds them, so a client is never told to fix them.
+- **Breaking:** messages no longer repeat a field or an operator the
+  client sent, even a plain name (E-047); they are typed data (`$field`,
+  `$operator`). A sort that names a field twice says which field.
+- **Breaking:** `Condition::expected()` goes; `InvalidValueException`
+  states what a value must be from the field's type and the operator.
+- The integration suites run against kariricode/nosql ^6.0.
+- Tests carry `#[Test]` and no `test` prefix (§19.8).
+- Declares KaririCode Specification 4.8.1; the toolchain is kcode 1.9.0.
+- The lock moves to kariricode/contract 2.17.1, kariricode/exception
+  2.2.1, kariricode/database 5.1.0 and kariricode/nosql 6.0.0.
+
+### Added
+
+- An instruction lane (§13.4, E-078; ADR-007): `query-filter-parse` reads
+  100 query strings against a policy of five fields and compiles each to
+  PostgreSQL with `SqlCompiler`, in the `opcache` and `jit` modes, through
+  `composer perf-cachegrind`.
+- `tests/Conformance/ExceptionShapeTest.php` and `TestNamesTest.php` keep the
+  exceptions to §8.4 and the test names to §19.8 on every run;
+  `tests/Unit/Exception/NamedConstructorsTest.php` checks the code, the
+  family, the message and the data of every named constructor.
+
 ## [2.0.0] — 2026-12-17
 
 The folders of `src/` follow the project structure of the KaririCode

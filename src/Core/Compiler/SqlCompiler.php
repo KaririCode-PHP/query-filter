@@ -9,7 +9,7 @@ use KaririCode\Database\Contract\QueryBuilder;
 use KaririCode\Database\Enum\ParameterType;
 use KaririCode\QueryFilter\Core\Ast\Sort;
 use KaririCode\QueryFilter\Core\Compiler\Sql\Predicates;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 
 // ── Compiler: SqlCompiler ────────────────────────────────────────────
@@ -53,7 +53,7 @@ final readonly class SqlCompiler
     public function __construct(private Platform $platform) {}
 
     /**
-     * @throws InvalidQueryException 4300 for a filter node that is neither a Condition nor a Group
+     * @throws UnsupportedQueryException 4372 for a filter node that is neither a Condition nor a Group
      */
     public function apply(Query $query, QueryBuilder $builder): QueryBuilder
     {
@@ -71,7 +71,7 @@ final readonly class SqlCompiler
     }
 
     /**
-     * @throws InvalidQueryException 4300 for a filter node that is neither a Condition nor a Group
+     * @throws UnsupportedQueryException 4372 for a filter node that is neither a Condition nor a Group
      */
     public function compile(Query $query): SqlQuery
     {

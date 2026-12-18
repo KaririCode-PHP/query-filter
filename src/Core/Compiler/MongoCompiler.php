@@ -10,8 +10,8 @@ use KaririCode\QueryFilter\Core\Ast\Group;
 use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
-use KaririCode\QueryFilter\Exception\PolicyException;
+use KaririCode\QueryFilter\Exception\ExtensionMissingException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use MongoDB\BSON\UTCDateTime;
 
@@ -49,8 +49,8 @@ use MongoDB\BSON\UTCDateTime;
 final readonly class MongoCompiler
 {
     /**
-     * @throws InvalidQueryException 4300 for a filter node that is neither a Condition nor a Group
-     * @throws PolicyException       4371 for a date without ext-mongodb
+     * @throws UnsupportedQueryException 4372 for a filter node that is neither a Condition nor a Group
+     * @throws ExtensionMissingException 4371 for a date without ext-mongodb
      */
     public function compile(Query $query): MongoQuery
     {
@@ -74,7 +74,7 @@ final readonly class MongoCompiler
         return match (true) {
             $node instanceof Group => ['$' . $node->logical->value => array_map(self::node(...), $node->children)],
             $node instanceof Condition => [$node->field->storedAs() => self::operation($node)],
-            default => throw InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'),
+            default => throw UnsupportedQueryException::foreignNode(),
         };
     }
 
@@ -110,6 +110,6 @@ final readonly class MongoCompiler
             return $value;
         }
 
-        return class_exists(UTCDateTime::class) ? new UTCDateTime($value) : throw PolicyException::extensionMissing('mongodb', 'dates in a MongoDB filter');
+        return class_exists(UTCDateTime::class) ? new UTCDateTime($value) : throw ExtensionMissingException::mongodbForDates();
     }
 }

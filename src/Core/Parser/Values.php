@@ -6,12 +6,14 @@ namespace KaririCode\QueryFilter\Core\Parser;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use KaririCode\QueryFilter\Core\Ast\Condition;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Core\Policy\Limits;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidValueException;
+use KaririCode\QueryFilter\Exception\ListTooLongException;
+use KaririCode\QueryFilter\Exception\TextTooLongException;
 
 // ── Parser: Values ───────────────────────────────────────────────────
 // Reads a value from a query as the type of its field.
@@ -61,7 +63,7 @@ final readonly class Values
     public function read(Field $field, Operator $operator, mixed $raw): string|int|float|bool|DateTimeImmutable|array
     {
         return match (true) {
-            $operator === Operator::Exists => self::flag($raw) ?? throw InvalidQueryException::invalidValue($field->name, 'true or false'),
+            $operator === Operator::Exists => self::flag($raw) ?? throw InvalidValueException::notOfType(field: $field->name, type: $field->type, operator: Operator::Exists),
             $operator->takesList() => $this->list(field: $field, operator: $operator, raw: $raw),
             default => $this->one(field: $field, operator: $operator, raw: $raw),
         };
@@ -75,11 +77,11 @@ final readonly class Values
         $values = is_string($raw) ? explode(',', $raw) : $raw;
 
         if (!is_array($values) || !array_is_list($values)) {
-            throw InvalidQueryException::invalidValue($field->name, Condition::expected($field->type, $operator));
+            throw InvalidValueException::notOfType(field: $field->name, type: $field->type, operator: $operator);
         }
 
         if (count($values) > $this->limits->maxListSize) {
-            throw InvalidQueryException::listTooLong($field->name, $this->limits->maxListSize);
+            throw ListTooLongException::aboveLimit($field->name, $this->limits->maxListSize);
         }
 
         return array_map(fn(mixed $value): string|int|float|bool|DateTimeImmutable => $this->one(field: $field, operator: $operator, raw: $value), $values);
@@ -95,7 +97,7 @@ final readonly class Values
             FieldType::DateTime => self::dateTime($raw),
         };
 
-        return $value ?? throw InvalidQueryException::invalidValue($field->name, Condition::expected($field->type, $operator));
+        return $value ?? throw InvalidValueException::notOfType(field: $field->name, type: $field->type, operator: $operator);
     }
 
     private function text(Field $field, mixed $raw): ?string
@@ -104,7 +106,7 @@ final readonly class Values
             return null;
         }
 
-        return mb_strlen($raw, 'UTF-8') <= $this->limits->maxTextLength ? $raw : throw InvalidQueryException::textTooLong($field->name, $this->limits->maxTextLength);
+        return mb_strlen($raw, 'UTF-8') <= $this->limits->maxTextLength ? $raw : throw TextTooLongException::aboveLimit($field->name, $this->limits->maxTextLength);
     }
 
     private static function integer(mixed $raw): ?int

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\QueryFilter\Core\Policy;
 
 use KaririCode\QueryFilter\Core\Ast\Sort;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\PolicyException;
+use KaririCode\QueryFilter\Exception\UnknownFieldException;
 
 // ── Policy: FilterPolicy ─────────────────────────────────────────────
 // Everything a client may ask of one collection.
@@ -62,7 +63,7 @@ final readonly class FilterPolicy
         }
 
         if ($byName === []) {
-            throw PolicyException::invalidPolicy('fields', 'holds at least one field');
+            throw InvalidPolicyException::noFields();
         }
 
         $this->fields = $byName;
@@ -72,11 +73,11 @@ final readonly class FilterPolicy
     /**
      * The field a query names.
      *
-     * @throws InvalidQueryException 4301 when the policy has no such field
+     * @throws UnknownFieldException 4301 when the policy has no such field
      */
     public function field(string $name): Field
     {
-        return $this->fields[$name] ?? throw InvalidQueryException::unknownField($name);
+        return $this->fields[$name] ?? throw UnknownFieldException::notInPolicy($name);
     }
 
     /**
@@ -87,7 +88,7 @@ final readonly class FilterPolicy
     private static function add(array $byName, mixed $field): array
     {
         if (!$field instanceof Field || isset($byName[$field->name])) {
-            throw PolicyException::invalidPolicy('fields', 'is a list of Field, each name once');
+            throw InvalidPolicyException::notAFieldList();
         }
 
         return [...$byName, $field->name => $field];
@@ -100,12 +101,12 @@ final readonly class FilterPolicy
     private static function checkDefaultSort(array $defaultSort, array $fields, Limits $limits): void
     {
         if (!array_is_list($defaultSort) || count($defaultSort) > $limits->maxSorts) {
-            throw PolicyException::invalidPolicy('defaultSort', 'is a list of at most maxSorts sorts');
+            throw InvalidPolicyException::defaultSortTooLong();
         }
 
         foreach ($defaultSort as $sort) {
             if (!$sort instanceof Sort || ($fields[$sort->field->name] ?? null) !== $sort->field) {
-                throw PolicyException::invalidPolicy('defaultSort', 'sorts by sortable fields of the policy');
+                throw InvalidPolicyException::defaultSortNotOfPolicy();
             }
         }
     }

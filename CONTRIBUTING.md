@@ -11,7 +11,7 @@ composer sbom        # CycloneDX 1.5 SBOM
 kcode assure --profile=fast   # while working: style, analysis, complexity, loop audit
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs. Install 1.8.0 on PHP 8.4 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug. `kcode assure --plan` prints the controls `devkit.php` selects for `kcode assure`.
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs. Install 1.9.0 on PHP 8.4 and check it against its published SHA-256. The instruction lane needs Valgrind (`composer perf-cachegrind`). Mutation testing needs pcov or Xdebug. `kcode assure --plan` prints the controls `devkit.php` selects for `kcode assure`.
 
 ## The stores
 
@@ -27,14 +27,14 @@ The unit and conformance suites need no service. The integration suite runs on S
 
 The suites create their own table, collection or index (`qf_orders`, `kc_query_filter_it`, `kc-query-filter-it-…`) and drop it at the end; point them only at throwaway servers. CI starts all six, as `.github/workflows/ci.yml` shows.
 
-## Code rules (KaririCode Specification 4.6.0)
+## Code rules (KaririCode Specification 4.8.1)
 
 - **Files.** `declare(strict_types=1)`, one type per file, PSR-4, PER Coding Style.
 - **Type docblocks.** Each states the domain role, its preconditions, thread-safety and side effects, a usage example and references (§17), and one tier of §32.3. The conformance suite checks the markers.
 - **Prohibited.** Zero-argument getters, setters, `toArray()`/`fromArray()`, magic methods, static state, inheritance other than an exception's family base, error suppression with `@`, patterns anchored with `$`.
 - **Immutability.** Every class is final and readonly, but the exceptions.
 - **One meaning.** A change to what an operator means changes every compiler and `ArrayFilter` together, with a scenario in `tests/Support/Orders.php` that every store must answer (ADR-003).
-- **Exceptions.** Thrown only through named constructors, with a code of `QueryFilterCode`; a new code takes the next free number of its range (ADR-005). A message never repeats a value from the request.
+- **Exceptions.** Each code has its own final class on the kariricode/exception base of its family: its private constructor fixes the `QueryFilterCode` case, and each named constructor states one rule and takes no text from its caller (§8.4; ADR-005, ADR-006). The family names who must act (E-076). A message never repeats anything from the request, a field or an operator included: those are typed data. A new code takes the next free number of its range, with its class.
 - **Complexity.** Cyclomatic ≤ 10, cognitive ≤ 15, nesting ≤ 3, parameters ≤ 4 (§13). `tools/complexity-baseline.json` lists accepted breaches with their reasons; it may only shrink.
 - **Tests.** Every bug fix ships with a test that fails without it.
 

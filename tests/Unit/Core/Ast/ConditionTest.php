@@ -9,7 +9,8 @@ use KaririCode\QueryFilter\Core\Ast\Condition;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidValueException;
+use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,7 +18,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Condition::class)]
-#[CoversClass(InvalidQueryException::class)]
+#[CoversClass(InvalidValueException::class)]
+#[CoversClass(OperatorNotAllowedException::class)]
 final class ConditionTest extends TestCase
 {
     /** @return iterable<string, array{FieldType, Operator, string|int|float|bool|DateTimeImmutable|list<string|int|float|DateTimeImmutable>}> */
@@ -76,10 +78,11 @@ final class ConditionTest extends TestCase
         try {
             // @phpstan-ignore argument.type (a value from outside the types is the point)
             new Condition(new Field('f', $type), $operator, $value);
-            self::fail('an InvalidQueryException was expected');
-        } catch (InvalidQueryException $error) {
+            self::fail('an InvalidValueException was expected');
+        } catch (InvalidValueException $error) {
             self::assertSame(QueryFilterCode::InvalidValue, $error->errorCode);
             self::assertSame("[QF_4303] The value for \"f\" must be {$expected}.", $error->getMessage());
+            self::assertSame([$type, $operator], [$error->type, $error->operator]);
         }
     }
 
@@ -90,19 +93,11 @@ final class ConditionTest extends TestCase
 
         try {
             new Condition($field, Operator::Contains, 'a');
-            self::fail('an InvalidQueryException was expected');
-        } catch (InvalidQueryException $error) {
+            self::fail('an OperatorNotAllowedException was expected');
+        } catch (OperatorNotAllowedException $error) {
             self::assertSame(QueryFilterCode::OperatorNotAllowed, $error->errorCode);
-            self::assertSame('[QF_4302] The field "status" does not take "contains".', $error->getMessage());
+            self::assertSame('[QF_4302] The field "status" does not take this operator.', $error->getMessage());
+            self::assertSame('contains', $error->operator);
         }
-    }
-
-    #[Test]
-    public function theExpectedValueIsSaidPerTypeAndOperator(): void
-    {
-        self::assertSame('a number', Condition::expected(FieldType::Number, Operator::Gt));
-        self::assertSame('true or false', Condition::expected(FieldType::DateTime, Operator::Exists));
-        self::assertSame('a list of one or more values, each a date and time (RFC 3339, to the millisecond)', Condition::expected(FieldType::DateTime, Operator::In));
-        self::assertSame('a list of one or more values, each true or false', Condition::expected(FieldType::Boolean, Operator::Nin));
     }
 }

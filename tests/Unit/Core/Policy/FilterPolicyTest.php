@@ -10,15 +10,16 @@ use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Core\Policy\Limits;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
-use KaririCode\QueryFilter\Exception\PolicyException;
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
+use KaririCode\QueryFilter\Exception\UnknownFieldException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FilterPolicy::class)]
-#[CoversClass(PolicyException::class)]
+#[CoversClass(InvalidPolicyException::class)]
+#[CoversClass(UnknownFieldException::class)]
 final class FilterPolicyTest extends TestCase
 {
     #[Test]
@@ -41,17 +42,18 @@ final class FilterPolicyTest extends TestCase
 
         try {
             $policy->field('password');
-            self::fail('an InvalidQueryException was expected');
-        } catch (InvalidQueryException $error) {
+            self::fail('an UnknownFieldException was expected');
+        } catch (UnknownFieldException $error) {
             self::assertSame(QueryFilterCode::UnknownField, $error->errorCode);
-            self::assertSame('[QF_4301] The filter names "password", which is not a field the filter takes.', $error->getMessage());
+            self::assertSame('[QF_4301] The filter names a field it does not take.', $error->getMessage());
+            self::assertSame('password', $error->field);
         }
     }
 
     #[Test]
     public function aPolicyHoldsAtLeastOneField(): void
     {
-        $this->expectExceptionObject(PolicyException::invalidPolicy('fields', 'holds at least one field'));
+        $this->expectExceptionObject(InvalidPolicyException::noFields());
 
         new FilterPolicy([]);
     }
@@ -63,9 +65,9 @@ final class FilterPolicyTest extends TestCase
             try {
                 // @phpstan-ignore argument.type (a policy is often built from configuration: the check is the point)
                 new FilterPolicy($fields);
-                self::fail('a PolicyException was expected');
-            } catch (PolicyException $error) {
-                self::assertSame('[QF_4370] The policy setting "fields" is a list of Field, each name once.', $error->getMessage());
+                self::fail('an InvalidPolicyException was expected');
+            } catch (InvalidPolicyException $error) {
+                self::assertSame('[QF_4370] The fields of a policy are a list of Field, each name once.', $error->getMessage());
             }
         }
     }
@@ -76,22 +78,24 @@ final class FilterPolicyTest extends TestCase
         $total = new Field('total', FieldType::Number, sortable: true);
         $other = new Field('total', FieldType::Number, sortable: true);
         $id = new Field('id', FieldType::Integer, sortable: true);
+        $tooLong = '[QF_4370] The default sort is a list of at most maxSorts sorts.';
+        $notOfPolicy = '[QF_4370] The default sort sorts by sortable fields of the policy.';
         $cases = [
-            'a field of another policy' => [$other],
-            'more sorts than the limit' => [$total, $id],
-            'not a sort' => ['total'],
-            'not a list' => ['first' => $total],
+            'a field of another policy' => [[$other], $notOfPolicy],
+            'more sorts than the limit' => [[$total, $id], $tooLong],
+            'not a sort' => [['total'], $notOfPolicy],
+            'not a list' => [['first' => $total], $tooLong],
         ];
 
-        foreach ($cases as $case => $sorts) {
+        foreach ($cases as $case => [$sorts, $message]) {
             $defaultSort = array_map(static fn(mixed $field): mixed => $field instanceof Field ? new Sort($field) : $field, $sorts);
 
             try {
                 // @phpstan-ignore argument.type
                 new FilterPolicy([$total, $id], limits: new Limits(maxSorts: 1), defaultSort: $defaultSort);
                 self::fail($case);
-            } catch (PolicyException $error) {
-                self::assertStringStartsWith('[QF_4370] The policy setting "defaultSort" ', $error->getMessage(), $case);
+            } catch (InvalidPolicyException $error) {
+                self::assertSame($message, $error->getMessage(), $case);
             }
         }
 

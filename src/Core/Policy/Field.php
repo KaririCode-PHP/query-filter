@@ -6,6 +6,7 @@ namespace KaririCode\QueryFilter\Core\Policy;
 
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\PolicyException;
 
 // ── Policy: Field ────────────────────────────────────────────────────
@@ -53,11 +54,13 @@ final readonly class Field
         public ?string $target = null,
         public bool $sortable = false,
     ) {
-        if (preg_match(self::NAME, $name) !== 1 || preg_match(self::NAME, $target ?? $name) !== 1) {
-            throw PolicyException::invalidPolicy('fields', 'names fields and targets by one to four dot-separated identifiers of letters, digits and "_"');
+        foreach ([$name, $target ?? $name] as $named) {
+            if (preg_match(self::NAME, $named) !== 1) {
+                throw InvalidPolicyException::malformedName($named);
+            }
         }
 
-        self::checkOperators(operators: $operators ?? $type->operators(), type: $type, sortable: $sortable);
+        self::checkOperators(name: $name, operators: $operators ?? $type->operators(), type: $type, sortable: $sortable);
     }
 
     /**
@@ -82,16 +85,16 @@ final readonly class Field
     }
 
     /** @param array<array-key, mixed> $operators */
-    private static function checkOperators(array $operators, FieldType $type, bool $sortable): void
+    private static function checkOperators(string $name, array $operators, FieldType $type, bool $sortable): void
     {
         $taken = array_filter(array_is_list($operators) ? $operators : [null], static fn(mixed $operator): bool => $operator instanceof Operator && in_array(needle: $operator, haystack: $type->operators(), strict: true));
 
         if (count($taken) !== count($operators) || count(array_unique($taken, SORT_REGULAR)) !== count($taken)) {
-            throw PolicyException::invalidPolicy('fields', 'gives a field a list of operators its type takes, each once');
+            throw InvalidPolicyException::operatorsNotOfType($name);
         }
 
         if ($operators === [] && !$sortable) {
-            throw PolicyException::invalidPolicy('fields', 'gives a field at least one operator, or makes it sortable');
+            throw InvalidPolicyException::fieldWithoutUse($name);
         }
     }
 }

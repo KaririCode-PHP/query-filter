@@ -9,8 +9,9 @@ use KaririCode\QueryFilter\Core\Ast\Sort;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -42,28 +43,26 @@ final class QueryTest extends TestCase
     public function aFieldIsSortedOnceAndSortsAreAListOfSort(): void
     {
         $total = new Sort(new Field('total', FieldType::Number, sortable: true));
-        $cases = [
-            'names each field once' => [$total, new Sort(new Field('total', FieldType::Number, sortable: true), Direction::Desc)],
-            'must be a list of sorts' => [$total, 'id'],
-        ];
+        $id = new Sort(new Field('id', FieldType::Integer, sortable: true));
 
-        foreach ($cases as $rule => $sorts) {
+        try {
+            new Query(sorts: [$id, $total, new Sort(new Field('total', FieldType::Number, sortable: true), Direction::Desc)]);
+            self::fail('a field sorted twice');
+        } catch (InvalidSortException $error) {
+            self::assertSame(QueryFilterCode::InvalidSort, $error->errorCode);
+            self::assertSame('[QF_4308] The sort names the field "total" twice.', $error->getMessage());
+            self::assertSame('total', $error->field);
+        }
+
+        foreach (['a sort that is a text' => [$total, 'id'], 'sorts by key' => ['first' => $total]] as $case => $sorts) {
             try {
                 // @phpstan-ignore argument.type (sorts from outside the types are the point)
                 new Query(sorts: $sorts);
-                self::fail($rule);
-            } catch (InvalidQueryException $error) {
-                self::assertSame(QueryFilterCode::InvalidSort, $error->errorCode);
-                self::assertSame("[QF_4308] The sort {$rule}.", $error->getMessage());
+                self::fail($case);
+            } catch (UnsupportedQueryException $error) {
+                self::assertSame(QueryFilterCode::UnsupportedQuery, $error->errorCode);
+                self::assertSame('[QF_4372] The sorts of a query are a list of Sort.', $error->getMessage(), $case);
             }
-        }
-
-        try {
-            // @phpstan-ignore argument.type
-            new Query(sorts: ['first' => $total]);
-            self::fail('a list');
-        } catch (InvalidQueryException $error) {
-            self::assertSame('[QF_4308] The sort must be a list of sorts.', $error->getMessage());
         }
     }
 }

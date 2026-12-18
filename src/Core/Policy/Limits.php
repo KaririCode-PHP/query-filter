@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Core\Policy;
 
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\PolicyException;
 
 // ── Policy: Limits ───────────────────────────────────────────────────
@@ -48,11 +49,11 @@ final readonly class Limits
         public int $maxWindow = 10_000,
     ) {
         if (min($maxConditions, $maxDepth, $maxListSize, $maxTextLength, $maxSorts, $defaultPageSize, $maxPageSize, $maxWindow) < 1) {
-            throw PolicyException::invalidPolicy('limits', 'sets every limit to 1 or more');
+            throw InvalidPolicyException::limitBelowOne();
         }
 
         if ($defaultPageSize > $maxPageSize || $maxPageSize > $maxWindow) {
-            throw PolicyException::invalidPolicy('limits', 'keeps the default page size within the largest, and the largest within the window');
+            throw InvalidPolicyException::limitsOutOfOrder();
         }
     }
 }

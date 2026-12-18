@@ -22,7 +22,7 @@ Where each decision about `kariricode/query-filter` 2.0.0 is written down, and h
        ├─ ElasticsearchCompiler ▶ _search body, filter context
        └─ ArrayFilter ──────────▶ the rows kept, sorted and paged
    one meaning on every store, checked on six of them                 ADR-003
-   errors → QueryFilterException: two exceptions, [QF_43xx]           ADR-005
+   errors → QueryFilterException: a final class per code, [QF_43xx]  ADR-005, ADR-006
 ```
 
 ## Documents
@@ -34,7 +34,10 @@ Where each decision about `kariricode/query-filter` 2.0.0 is written down, and h
 | [ADR-003](adr/ADR-003-one-meaning-on-every-store.md) | What each operator means, and how every compiler and store is held to it |
 | [ADR-004](adr/ADR-004-compilers-and-their-dependencies.md) | What each compiler writes, and why the runtime requires no client |
 | [ADR-005](adr/ADR-005-exceptions-and-the-qf-code-block.md) | Which family each exception belongs to, and how the QF block is laid out |
+| [ADR-006](adr/ADR-006-one-class-per-failure.md) | Why each code has its own final class, and which rules only the application's code breaks |
+| [ADR-007](adr/ADR-007-the-parse-lane.md) | How the instructions of reading and compiling a query are kept |
 | [SPEC-001](spec/SPEC-001-query-filter.md) | Normative behaviour: the types, the request, the compilers and the known limits |
+| [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
 | [SECURITY](../SECURITY.md) | How to report a vulnerability; the threat model and the ASVS map |
 

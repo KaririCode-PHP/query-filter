@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\QueryFilter\Tests\Unit\Core\Policy;
 
 use KaririCode\QueryFilter\Core\Policy\Limits;
-use KaririCode\QueryFilter\Exception\PolicyException;
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Limits::class)]
-#[CoversClass(PolicyException::class)]
+#[CoversClass(InvalidPolicyException::class)]
 final class LimitsTest extends TestCase
 {
     #[Test]
@@ -48,7 +48,7 @@ final class LimitsTest extends TestCase
     #[DataProvider('zeroes')]
     public function aLimitBelowOneIsRefused(array $arguments): void
     {
-        $this->expectExceptionObject(PolicyException::invalidPolicy('limits', 'sets every limit to 1 or more'));
+        $this->expectExceptionObject(InvalidPolicyException::limitBelowOne());
 
         new Limits(...$arguments);
     }
@@ -61,10 +61,10 @@ final class LimitsTest extends TestCase
         foreach ([['defaultPageSize' => 101], ['maxPageSize' => 10_001], ['defaultPageSize' => 10, 'maxPageSize' => 9]] as $arguments) {
             try {
                 new Limits(...$arguments);
-            } catch (PolicyException $error) {
+            } catch (InvalidPolicyException $error) {
                 ++$refused;
                 self::assertSame(QueryFilterCode::InvalidPolicy, $error->errorCode);
-                self::assertSame('[QF_4370] The policy setting "limits" keeps the default page size within the largest, and the largest within the window.', $error->getMessage());
+                self::assertSame('[QF_4370] The default page size is at most the largest, and the largest at most the window.', $error->getMessage());
             }
         }
 

@@ -4,46 +4,35 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Exception;
 
-use KaririCode\Exception\ConfigurationException;
-
 // ── Exception: PolicyException ───────────────────────────────────────
-// A policy or a compiler the application set up wrong.
+// A policy or a compiler set up wrong (codes 4370, 4371).
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Thrown when a FilterPolicy, a Field or Limits are built with settings
- * out of the rules, and when a compiler lacks what it needs, such as
- * ext-mongodb for a date in a MongoDB filter. It is the application's to
- * fix, never the client's: a REST API answers it with 500.
+ * The application set up a policy wrong, or a compiler needs a PHP
+ * extension that is not loaded. The application fixes these, and a REST
+ * API answers them with 500 Internal Server Error.
  *
- * Preconditions: built only through the named constructors.
+ * Implemented by the final failures ExtensionMissingException (QF_4371),
+ * InvalidPolicyException (QF_4370). Since 3.0.0 it is an interface: each
+ * failure is its own final class (ADR-006), and a catch of this name keeps
+ * working.
  *
- * Thread-safety: an exception, created per failure.
+ * Preconditions: implemented only by the final exceptions of this
+ * namespace.
+ *
+ * Thread-safety: an interface.
  *
  * Side effects: none.
  *
  * Example:
  *
- *     new Field('price', FieldType::Number, operators: [Operator::Contains]); // PolicyException 4370
+ *     try { $policy = new FilterPolicy($fields); } catch (PolicyException $e) { exit(78); }
  *
- * References: ADR-001; ADR-005.
+ * References: KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ *
+ * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *
  * @api
  */
-final class PolicyException extends ConfigurationException implements QueryFilterException
-{
-    private function __construct(QueryFilterCode $code, string $message)
-    {
-        parent::__construct(errorCode: $code, message: $message);
-    }
-
-    public static function invalidPolicy(string $setting, string $rule): self
-    {
-        return new self(QueryFilterCode::InvalidPolicy, "The policy setting \"{$setting}\" {$rule}.");
-    }
-
-    public static function extensionMissing(string $extension, string $use): self
-    {
-        return new self(QueryFilterCode::ExtensionMissing, "The {$extension} extension is needed for {$use}, and it is not loaded.");
-    }
-}
+interface PolicyException extends QueryFilterException {}
