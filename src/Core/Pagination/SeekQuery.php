@@ -25,6 +25,8 @@ use KaririCode\QueryFilter\Query;
  * and a unique immutable final key. The input query starts at offset zero.
  * Thread-safety: immutable.
  * Side effects: none.
+ * Example: (new SeekQuery())->build(query: $query, page: $page, uniqueKey: 'id', limits: $limits);
+ *
  * References: ADR-008.
  *
  * @api
@@ -51,7 +53,7 @@ final readonly class SeekQuery
         }
 
         if ($page->direction === SeekDirection::Backward) {
-            $sorts = array_map(static fn (Sort $sort): Sort => new Sort(
+            $sorts = array_map(static fn(Sort $sort): Sort => new Sort(
                 $sort->field,
                 $sort->direction === Direction::Asc ? Direction::Desc : Direction::Asc,
             ), $sorts);
@@ -67,16 +69,16 @@ final readonly class SeekQuery
             $prefix = [];
             foreach ($sorts as $index => $sort) {
                 $operator = $sort->direction === Direction::Asc ? Operator::Gt : Operator::Lt;
-                $branch = [...$prefix, new Condition($sort->field, $operator, $keys[$index])];
+                $branch = [...$prefix, new Condition(field: $sort->field, operator: $operator, value: $keys[$index])];
                 $branches[] = new Group(Logical::And, $branch);
                 if ($index < count($sorts) - 1) {
-                    $prefix[] = new Condition($sort->field, Operator::Eq, $keys[$index]);
+                    $prefix[] = new Condition(field: $sort->field, operator: Operator::Eq, value: $keys[$index]);
                 }
             }
             $seek = new Group(Logical::Or, $branches);
             $filter = $filter === null ? $seek : new Group(Logical::And, [$filter, $seek]);
         }
 
-        return new Query($filter, $sorts, new Page(1, $page->probeSize()));
+        return new Query(filter: $filter, sorts: $sorts, page: new Page(1, $page->probeSize()));
     }
 }
