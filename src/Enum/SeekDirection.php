@@ -7,12 +7,14 @@ namespace KaririCode\QueryFilter\Enum;
 /**
  * Traversal relative to a boundary in the effective sort order.
  *
+ * Example: SeekDirection::Forward;
+ *
  * References: ADR-008.
  *
  * @api
  */
-enum SeekDirection: string
+enum SeekDirection
 {
-    case Forward = 'forward';
-    case Backward = 'backward';
+    case Forward;
+    case Backward;
 }
