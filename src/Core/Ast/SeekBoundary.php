@@ -12,6 +12,8 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  * Preconditions: a non-empty list of integer keys.
  * Thread-safety: immutable.
  * Side effects: none.
+ * Example: new SeekBoundary([42]);
+ *
  * References: ADR-008.
  *
  * @api
