@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\QueryFilter\Core\Pagination;
+
+use KaririCode\QueryFilter\Core\Ast\KeysetPage;
+use KaririCode\QueryFilter\Enum\SeekDirection;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
+
+/**
+ * A seek slice in presentation order and its continuation indicator.
+ *
+ * Preconditions: rows are in effective traversal order.
+ * Thread-safety: immutable container.
+ * Side effects: none.
+ * References: ADR-008.
+ *
+ * @api
+ */
+final readonly class SeekResult
+{
+    /** @var list<array<array-key, mixed>> */
+    public array $rows;
+
+    public bool $hasMore;
+
+    /** @param list<array<array-key, mixed>> $rows */
+    public function __construct(KeysetPage $page, array $rows)
+    {
+        if (!array_is_list($rows) || count($rows) > $page->probeSize()) {
+            throw UnsupportedQueryException::invalidSeekSize();
+        }
+
+        $this->hasMore = count($rows) > $page->size;
+        $slice = array_slice($rows, 0, $page->size);
+        $this->rows = $page->direction === SeekDirection::Backward ? array_reverse($slice) : $slice;
+    }
+}
