@@ -13,6 +13,8 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  * Preconditions: positive size with room for one extra row.
  * Thread-safety: immutable.
  * Side effects: none.
+ * Example: new KeysetPage(20);
+ *
  * References: ADR-008.
  *
  * @api
