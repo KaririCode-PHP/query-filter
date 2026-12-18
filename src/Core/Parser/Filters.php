@@ -11,7 +11,11 @@ use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\Logical;
 use KaririCode\QueryFilter\Enum\Operator;
+use KaririCode\QueryFilter\Exception\FilterTooDeepException;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\MalformedFilterException;
+use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
+use KaririCode\QueryFilter\Exception\TooManyConditionsException;
 
 // ── Parser: Filters ──────────────────────────────────────────────────
 // Turns the `filter` parameter into the filter tree.
@@ -56,18 +60,18 @@ final readonly class Filters
     {
         $node = $this->object($filter, 0);
 
-        return $node === null || self::count($node) <= $this->policy->limits->maxConditions ? $node : throw InvalidQueryException::tooManyConditions($this->policy->limits->maxConditions);
+        return $node === null || self::count($node) <= $this->policy->limits->maxConditions ? $node : throw TooManyConditionsException::aboveLimit($this->policy->limits->maxConditions);
     }
 
     /** A filter object: its entries joined with `and`; null when it is empty. */
     private function object(mixed $filter, int $depth): ?Node
     {
         if (!is_array($filter)) {
-            throw InvalidQueryException::invalidInput('filter', 'must be an object of fields and groups');
+            throw MalformedFilterException::notAnObject();
         }
 
         if ($filter !== [] && array_is_list($filter)) {
-            throw InvalidQueryException::invalidInput('filter', 'must be an object of fields and groups');
+            throw MalformedFilterException::notAnObject();
         }
 
         $nodes = [];
@@ -94,16 +98,16 @@ final readonly class Filters
     private function group(Logical $logical, mixed $members, int $depth): Node
     {
         if ($depth > $this->policy->limits->maxDepth) {
-            throw InvalidQueryException::tooDeep($this->policy->limits->maxDepth);
+            throw FilterTooDeepException::aboveLimit($this->policy->limits->maxDepth);
         }
 
         if (!is_array($members) || $members === [] || array_filter(array_keys($members), is_string(...)) !== []) {
-            throw InvalidQueryException::invalidInput('filter', "must give \"{$logical->value}\" a list of filters");
+            throw MalformedFilterException::groupNotAList($logical);
         }
 
         $children = array_values(array_filter(array_map(fn(mixed $member): ?Node => $this->object($member, $depth), $members)));
 
-        return $children === [] ? throw InvalidQueryException::invalidInput('filter', "must give \"{$logical->value}\" filters that are not empty") : new Group($logical, $children);
+        return $children === [] ? throw MalformedFilterException::emptyGroup($logical) : new Group($logical, $children);
     }
 
     /** @return list<Condition> */
@@ -114,13 +118,13 @@ final readonly class Filters
         }
 
         if ($value === [] || array_is_list($value)) {
-            throw InvalidQueryException::invalidInput('filter', "must give \"{$field->name}\" a value or an object of operators");
+            throw MalformedFilterException::fieldWithoutValue($field->name);
         }
 
         $conditions = [];
 
         foreach (array_keys($value) as $name) {
-            $operator = Operator::tryFrom((string) $name) ?? throw InvalidQueryException::operatorNotAllowed($field->name, (string) $name);
+            $operator = Operator::tryFrom((string) $name) ?? throw OperatorNotAllowedException::forField($field->name, (string) $name);
             $conditions[] = new Condition(field: $field, operator: $operator, value: $this->values->read(field: $field, operator: $operator, raw: $value[$name]));
         }
 

@@ -47,6 +47,7 @@ enum QueryFilterCode: int implements ErrorCode
     case InvalidPage = 4309;
     case InvalidPolicy = 4370;
     case ExtensionMissing = 4371;
+    case UnsupportedQuery = 4372;
 
     #[Override]
     public static function prefix(): string

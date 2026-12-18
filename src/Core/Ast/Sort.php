@@ -7,6 +7,7 @@ namespace KaririCode\QueryFilter\Core\Ast;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
 
 // ── Ast: Sort ────────────────────────────────────────────────────────
 // One sortable field and its direction.
@@ -41,7 +42,7 @@ final readonly class Sort
         public Direction $direction = Direction::Asc,
     ) {
         if (!$field->sortable) {
-            throw InvalidQueryException::invalidSort("names \"{$field->name}\", which cannot be sorted");
+            throw InvalidSortException::notSortable($field->name);
         }
     }
 }

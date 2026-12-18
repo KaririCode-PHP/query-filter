@@ -4,102 +4,41 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Exception;
 
-use KaririCode\Exception\ValidationException;
-
 // ── Exception: InvalidQueryException ─────────────────────────────────
-// A filter, sort or page the policy does not allow.
+// A query the policy does not allow (codes 4300–4309).
 // ─────────────────────────────────────────────────────────────────────
 
 /**
- * Thrown by QueryParser for input the policy refuses: an unknown field,
- * an operator the field does not take, a value that does not fit the
- * field's type, a query past a limit, a sort or a page out of the rules.
- * A REST API answers it with 400 Bad Request; the message can be shown to
- * the client. It names fields and operators only when they are plain
- * identifiers, and never repeats a value, which can hold anything.
+ * A query the policy does not allow: a filter of the wrong form, a field,
+ * an operator or a value it does not take, more conditions, depth, values
+ * or characters than its limits, or a sort or a page it does not allow.
+ * The client fixes these, and a REST API answers them with 400 Bad
+ * Request.
  *
- * Preconditions: built only through the named constructors.
+ * Implemented by the final failures FilterTooDeepException (QF_4305),
+ * InvalidPageException (QF_4309), InvalidSortException (QF_4308),
+ * InvalidValueException (QF_4303), ListTooLongException (QF_4306),
+ * MalformedFilterException (QF_4300), OperatorNotAllowedException
+ * (QF_4302), TextTooLongException (QF_4307), TooManyConditionsException
+ * (QF_4304), UnknownFieldException (QF_4301). Since 3.0.0 it is an
+ * interface: each failure is its own final class (ADR-006), and a catch of
+ * this name keeps working.
  *
- * Thread-safety: an exception, created per failure.
+ * Preconditions: implemented only by the final exceptions of this
+ * namespace.
+ *
+ * Thread-safety: an interface.
  *
  * Side effects: none.
  *
  * Example:
  *
- *     try {
- *         $query = $parser->parse($params);
- *     } catch (InvalidQueryException $e) {
- *         return new JsonResponse(['error' => $e->getMessage()], 400);
- *     }
+ *     try { $query = $parser->parse($request->query()); } catch (InvalidQueryException $e) { return $problem->badRequest($e); }
  *
- * References: ADR-002; ADR-005; OWASP ASVS 5.0 V2.2.1.
+ * References: KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ *
+ * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *
  * @api
  */
-final class InvalidQueryException extends ValidationException implements QueryFilterException
-{
-    private const string NAME = '/\A[A-Za-z_][A-Za-z0-9_]{0,63}(?:\.[A-Za-z_][A-Za-z0-9_]{0,63}){0,3}\z/';
-
-    private function __construct(QueryFilterCode $code, string $message)
-    {
-        parent::__construct(errorCode: $code, message: $message);
-    }
-
-    public static function invalidInput(string $parameter, string $rule): self
-    {
-        return new self(QueryFilterCode::InvalidInput, "The {$parameter} parameter {$rule}.");
-    }
-
-    public static function unknownField(string $field): self
-    {
-        return new self(QueryFilterCode::UnknownField, 'The filter names ' . self::name($field) . ', which is not a field the filter takes.');
-    }
-
-    public static function operatorNotAllowed(string $field, string $operator): self
-    {
-        $named = preg_match('/\A[a-z_]{1,32}\z/', $operator) === 1 ? "\"{$operator}\"" : 'an operator';
-
-        return new self(QueryFilterCode::OperatorNotAllowed, "The field \"{$field}\" does not take {$named}.");
-    }
-
-    public static function invalidValue(string $field, string $expected): self
-    {
-        return new self(QueryFilterCode::InvalidValue, "The value for \"{$field}\" must be {$expected}.");
-    }
-
-    public static function tooManyConditions(int $limit): self
-    {
-        return new self(QueryFilterCode::TooManyConditions, "The filter holds more than {$limit} conditions.");
-    }
-
-    public static function tooDeep(int $limit): self
-    {
-        return new self(QueryFilterCode::TooDeep, "The filter nests \"and\" and \"or\" groups more than {$limit} levels deep.");
-    }
-
-    public static function listTooLong(string $field, int $limit): self
-    {
-        return new self(QueryFilterCode::ListTooLong, "The list for \"{$field}\" holds more than {$limit} values.");
-    }
-
-    public static function textTooLong(string $field, int $limit): self
-    {
-        return new self(QueryFilterCode::TextTooLong, "The value for \"{$field}\" is longer than {$limit} characters.");
-    }
-
-    public static function invalidSort(string $rule): self
-    {
-        return new self(QueryFilterCode::InvalidSort, "The sort {$rule}.");
-    }
-
-    public static function invalidPage(string $rule): self
-    {
-        return new self(QueryFilterCode::InvalidPage, "The page {$rule}.");
-    }
-
-    /** The field as written when it is a plain name; a placeholder otherwise, so the message repeats no input. */
-    private static function name(string $field): string
-    {
-        return preg_match(self::NAME, $field) === 1 ? "\"{$field}\"" : 'a name';
-    }
-}
+interface InvalidQueryException extends QueryFilterException {}

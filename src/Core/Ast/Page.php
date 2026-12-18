@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Core\Ast;
 
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 
 // ── Ast: Page ────────────────────────────────────────────────────────
 // Which slice of the results a query wants.
@@ -31,14 +31,14 @@ use KaririCode\QueryFilter\Exception\InvalidQueryException;
 final readonly class Page
 {
     /**
-     * @throws InvalidQueryException 4309 for a number or a size below 1, or an offset past PHP_INT_MAX
+     * @throws UnsupportedQueryException 4372 for a number or a size below 1, or an offset past PHP_INT_MAX
      */
     public function __construct(
         public int $number = 1,
         public int $size = 20,
     ) {
         if ($number < 1 || $size < 1 || $number - 1 > intdiv(PHP_INT_MAX, $size)) {
-            throw InvalidQueryException::invalidPage('number and size must be 1 or more');
+            throw UnsupportedQueryException::pageOutOfRange();
         }
     }
 

@@ -4,52 +4,87 @@ declare(strict_types=1);
 
 namespace KaririCode\QueryFilter\Tests\Unit\Exception;
 
-use KaririCode\Exception\ConfigurationException;
-use KaririCode\Exception\ValidationException;
+use KaririCode\Contract\Exception\Configuration;
+use KaririCode\Contract\Exception\Validation;
+use KaririCode\QueryFilter\Enum\FieldType;
+use KaririCode\QueryFilter\Enum\Logical;
+use KaririCode\QueryFilter\Enum\Operator;
+use KaririCode\QueryFilter\Exception\ExtensionMissingException;
+use KaririCode\QueryFilter\Exception\FilterTooDeepException;
+use KaririCode\QueryFilter\Exception\InvalidPageException;
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
+use KaririCode\QueryFilter\Exception\InvalidValueException;
+use KaririCode\QueryFilter\Exception\ListTooLongException;
+use KaririCode\QueryFilter\Exception\MalformedFilterException;
+use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
 use KaririCode\QueryFilter\Exception\PolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use KaririCode\QueryFilter\Exception\QueryFilterException;
+use KaririCode\QueryFilter\Exception\TextTooLongException;
+use KaririCode\QueryFilter\Exception\TooManyConditionsException;
+use KaririCode\QueryFilter\Exception\UnknownFieldException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(InvalidQueryException::class)]
-#[CoversClass(PolicyException::class)]
 #[CoversClass(QueryFilterCode::class)]
+#[CoversClass(MalformedFilterException::class)]
+#[CoversClass(UnknownFieldException::class)]
+#[CoversClass(OperatorNotAllowedException::class)]
+#[CoversClass(InvalidValueException::class)]
+#[CoversClass(TooManyConditionsException::class)]
+#[CoversClass(FilterTooDeepException::class)]
+#[CoversClass(ListTooLongException::class)]
+#[CoversClass(TextTooLongException::class)]
+#[CoversClass(InvalidSortException::class)]
+#[CoversClass(InvalidPageException::class)]
+#[CoversClass(InvalidPolicyException::class)]
+#[CoversClass(ExtensionMissingException::class)]
+#[CoversClass(UnsupportedQueryException::class)]
 final class ExceptionsTest extends TestCase
 {
-    /** @return iterable<string, array{QueryFilterException, QueryFilterCode, string}> */
+    /** @return iterable<string, array{QueryFilterException, QueryFilterCode, class-string, class-string}> */
     public static function failures(): iterable
     {
-        yield 'invalid input' => [InvalidQueryException::invalidInput('filter', 'must be an object'), QueryFilterCode::InvalidInput, 'The filter parameter must be an object.'];
-        yield 'unknown field' => [InvalidQueryException::unknownField('a.b_c'), QueryFilterCode::UnknownField, 'The filter names "a.b_c", which is not a field the filter takes.'];
-        yield 'operator not allowed' => [InvalidQueryException::operatorNotAllowed('total', 'starts_with'), QueryFilterCode::OperatorNotAllowed, 'The field "total" does not take "starts_with".'];
-        yield 'invalid value' => [InvalidQueryException::invalidValue('total', 'a number'), QueryFilterCode::InvalidValue, 'The value for "total" must be a number.'];
-        yield 'too many conditions' => [InvalidQueryException::tooManyConditions(20), QueryFilterCode::TooManyConditions, 'The filter holds more than 20 conditions.'];
-        yield 'too deep' => [InvalidQueryException::tooDeep(2), QueryFilterCode::TooDeep, 'The filter nests "and" and "or" groups more than 2 levels deep.'];
-        yield 'list too long' => [InvalidQueryException::listTooLong('id', 100), QueryFilterCode::ListTooLong, 'The list for "id" holds more than 100 values.'];
-        yield 'text too long' => [InvalidQueryException::textTooLong('name', 256), QueryFilterCode::TextTooLong, 'The value for "name" is longer than 256 characters.'];
-        yield 'invalid sort' => [InvalidQueryException::invalidSort('names each field once'), QueryFilterCode::InvalidSort, 'The sort names each field once.'];
-        yield 'invalid page' => [InvalidQueryException::invalidPage('size must be at most 100'), QueryFilterCode::InvalidPage, 'The page size must be at most 100.'];
-        yield 'invalid policy' => [PolicyException::invalidPolicy('limits', 'sets every limit to 1 or more'), QueryFilterCode::InvalidPolicy, 'The policy setting "limits" sets every limit to 1 or more.'];
-        yield 'extension missing' => [PolicyException::extensionMissing('mongodb', 'dates'), QueryFilterCode::ExtensionMissing, 'The mongodb extension is needed for dates, and it is not loaded.'];
+        yield 'malformed filter' => [MalformedFilterException::notAnObject(), QueryFilterCode::InvalidInput, Validation::class, InvalidQueryException::class];
+        yield 'unknown field' => [UnknownFieldException::notInPolicy('password'), QueryFilterCode::UnknownField, Validation::class, InvalidQueryException::class];
+        yield 'operator not allowed' => [OperatorNotAllowedException::forField('total', 'like'), QueryFilterCode::OperatorNotAllowed, Validation::class, InvalidQueryException::class];
+        yield 'invalid value' => [InvalidValueException::notOfType('total', FieldType::Number, Operator::Gte), QueryFilterCode::InvalidValue, Validation::class, InvalidQueryException::class];
+        yield 'too many conditions' => [TooManyConditionsException::aboveLimit(20), QueryFilterCode::TooManyConditions, Validation::class, InvalidQueryException::class];
+        yield 'too deep' => [FilterTooDeepException::aboveLimit(2), QueryFilterCode::TooDeep, Validation::class, InvalidQueryException::class];
+        yield 'list too long' => [ListTooLongException::aboveLimit('id', 100), QueryFilterCode::ListTooLong, Validation::class, InvalidQueryException::class];
+        yield 'text too long' => [TextTooLongException::aboveLimit('name', 256), QueryFilterCode::TextTooLong, Validation::class, InvalidQueryException::class];
+        yield 'invalid sort' => [InvalidSortException::malformed(), QueryFilterCode::InvalidSort, Validation::class, InvalidQueryException::class];
+        yield 'invalid page' => [InvalidPageException::unknownMember(), QueryFilterCode::InvalidPage, Validation::class, InvalidQueryException::class];
+        yield 'invalid policy' => [InvalidPolicyException::noFields(), QueryFilterCode::InvalidPolicy, Configuration::class, PolicyException::class];
+        yield 'extension missing' => [ExtensionMissingException::mongodbForDates(), QueryFilterCode::ExtensionMissing, Configuration::class, PolicyException::class];
+        yield 'unsupported query' => [UnsupportedQueryException::foreignNode(), QueryFilterCode::UnsupportedQuery, Configuration::class, QueryFilterException::class];
     }
 
+    /**
+     * @param class-string $family
+     * @param class-string $catch  the 2.x name a catch keeps using
+     */
     #[Test]
     #[DataProvider('failures')]
-    public function eachFailureCarriesItsCodeAndSaysWhatToFix(QueryFilterException $error, QueryFilterCode $code, string $message): void
+    public function eachCodeHasItsClassFamilyAndCatch(QueryFilterException $error, QueryFilterCode $code, string $family, string $catch): void
     {
         self::assertSame($code, $error->errorCode);
-        self::assertSame(sprintf('[QF_%d] %s', $code->value, $message), $error->getMessage());
+        self::assertInstanceOf($family, $error);
+        self::assertInstanceOf($catch, $error);
+        self::assertStringStartsWith(sprintf('[QF_%d] ', $code->value), $error->getMessage());
     }
 
     #[Test]
-    public function aClientMistakeIsAValidationErrorAndAPolicyMistakeAConfigurationError(): void
+    public function everyCodeHasItsClassAndSitsInTheQfBlock(): void
     {
-        self::assertInstanceOf(ValidationException::class, InvalidQueryException::invalidSort('x'));
-        self::assertInstanceOf(ConfigurationException::class, PolicyException::invalidPolicy('fields', 'x'));
+        $used = array_map(static fn(array $row): QueryFilterCode => $row[1], iterator_to_array(self::failures()));
+
+        self::assertEqualsCanonicalizing(QueryFilterCode::cases(), array_values($used), 'one class per code, no orphan codes');
         self::assertSame(['QF', 4300, 4399], [QueryFilterCode::prefix(), QueryFilterCode::block()->first, QueryFilterCode::block()->last]);
     }
 
@@ -63,19 +98,48 @@ final class ExceptionsTest extends TestCase
         yield 'a dollar operator' => ['$where'];
     }
 
-    /** A message repeats a name the client sent only when it is a plain name: nothing else of the input reaches a log or a response. */
+    /** What the client sent is typed data, never part of a message, so nothing of the input reaches a log or a response through one (E-047). */
     #[Test]
     #[DataProvider('inputs')]
-    public function aMessageNeverRepeatsInputThatIsNotAPlainName(string $input): void
+    public function aMessageNeverRepeatsWhatTheClientSent(string $input): void
     {
-        self::assertSame('[QF_4301] The filter names a name, which is not a field the filter takes.', InvalidQueryException::unknownField($input)->getMessage());
-        self::assertSame('[QF_4302] The field "total" does not take an operator.', InvalidQueryException::operatorNotAllowed('total', $input)->getMessage());
+        $unknown = UnknownFieldException::notInPolicy($input);
+        $operator = OperatorNotAllowedException::forField('total', $input);
+        $sort = InvalidSortException::unknownField($input);
+
+        self::assertSame('[QF_4301] The filter names a field it does not take.', $unknown->getMessage());
+        self::assertSame('[QF_4302] The field "total" does not take this operator.', $operator->getMessage());
+        self::assertSame('[QF_4308] The sort names a field the policy does not have.', $sort->getMessage());
+        self::assertSame([$input, $input, $input], [$unknown->field, $operator->operator, $sort->field]);
+    }
+
+    /** @return iterable<string, array{FieldType, Operator, string}> */
+    public static function expectations(): iterable
+    {
+        yield 'a text' => [FieldType::Text, Operator::Eq, 'a text'];
+        yield 'an integer' => [FieldType::Integer, Operator::Gt, 'an integer'];
+        yield 'a number' => [FieldType::Number, Operator::Lte, 'a number'];
+        yield 'a boolean' => [FieldType::Boolean, Operator::Eq, 'true or false'];
+        yield 'a moment' => [FieldType::DateTime, Operator::Lt, 'a date and time (RFC 3339, to the millisecond)'];
+        yield 'exists on a moment' => [FieldType::DateTime, Operator::Exists, 'true or false'];
+        yield 'a list of moments' => [FieldType::DateTime, Operator::In, 'a list of one or more values, each a date and time (RFC 3339, to the millisecond)'];
+        yield 'a list of booleans' => [FieldType::Boolean, Operator::Nin, 'a list of one or more values, each true or false'];
     }
 
     #[Test]
-    public function anOperatorNameIsRepeatedUpToThirtyTwoLetters(): void
+    #[DataProvider('expectations')]
+    public function aValueOfTheWrongTypeSaysWhatTheFieldAndOperatorTake(FieldType $type, Operator $operator, string $expected): void
     {
-        self::assertSame('[QF_4302] The field "total" does not take "' . str_repeat('a', 32) . '".', InvalidQueryException::operatorNotAllowed('total', str_repeat('a', 32))->getMessage());
-        self::assertSame('[QF_4302] The field "total" does not take an operator.', InvalidQueryException::operatorNotAllowed('total', 'Eq')->getMessage());
+        $error = InvalidValueException::notOfType('f', $type, $operator);
+
+        self::assertSame("[QF_4303] The value for \"f\" must be {$expected}.", $error->getMessage());
+        self::assertSame(['f', $type, $operator], [$error->field, $error->type, $error->operator]);
+    }
+
+    #[Test]
+    public function aGroupNamesItsLogicalOperator(): void
+    {
+        self::assertSame('[QF_4300] The "or" group holds a list of filters.', MalformedFilterException::groupNotAList(Logical::Or)->getMessage());
+        self::assertSame(Logical::Or, UnsupportedQueryException::groupWithoutNodes(Logical::Or)->group);
     }
 }

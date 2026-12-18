@@ -10,7 +10,7 @@ use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -131,7 +131,7 @@ final class ArrayFilterTest extends TestCase
     #[Test]
     public function aNodeOfAnotherKindIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'));
+        $this->expectExceptionObject(UnsupportedQueryException::foreignNode());
 
         (new ArrayFilter())->apply(new Query(new class implements Node {}), [['id' => 1]]);
     }

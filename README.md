@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Filtering, sorting and paging for REST APIs: an allow-list policy reads `filter`, `sort` and `page`, and compiles them to SQL, MongoDB and Elasticsearch with one meaning.
 
@@ -34,6 +35,7 @@ operator means the same on every one of them.
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
+- [Upgrading](#upgrading)
 - [Development](#development)
 - [Documentation](#documentation)
 - [Security](#security)
@@ -308,11 +310,11 @@ fields that hold arrays, keyword mappings.
 | `src/Enum` | 4 | `Operator`, `FieldType`, `Logical`, `Direction` |
 | `src/Core/Parser` | 2 | the readers of filters and values (`@internal`) |
 | `src/Core/Compiler` | 7 | `SqlCompiler` with `SqlQuery` and `Sql\Predicates`, `MongoCompiler` with `MongoQuery`, `ElasticsearchCompiler`, `ArrayFilter` |
-| `src/Exception` | 4 | `QueryFilterCode`, `QueryFilterException` and two exceptions |
+| `src/Exception` | 17 | `QueryFilterCode`, the marker `QueryFilterException`, the interfaces `InvalidQueryException` and `PolicyException`, and thirteen final exceptions, one per code |
 | `tests` | 28 | Unit, Integration (six stores), Conformance, Support |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V460](docs/quality/QD-V460-COMPLIANCE.md). Working on the
+results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -336,29 +338,35 @@ and an OpenAPI document that lists the filters sit around it.
 
 Codes come from block 4300–4399, which CODE-BLOCKS.md of
 `kariricode/exception` registers for kariricode/query-filter under the
-prefix QF. `$e->errorCode` is the `QueryFilterCode` case and `getCode()`
-its integer; messages start with `[QF_43xx]`, name the parameter and the
-rule, and repeat a field or an operator only when it is a plain name,
-never a value (Specification E-047). Every exception implements
-`QueryFilterException` and extends the kariricode/exception base of its
-family ([ADR-005](docs/adr/ADR-005-exceptions-and-the-qf-code-block.md)).
-An API answers `InvalidQueryException` with 400 and `PolicyException` with
-500.
+prefix QF. Each code has its own final class, built only by its named
+constructors ([ADR-006](docs/adr/ADR-006-one-class-per-failure.md)), on
+the kariricode/exception base of its family. `$e->errorCode` is the
+`QueryFilterCode` case and `getCode()` its integer; messages start with
+`[QF_43xx]` and state the rule. A field or an operator the client sent is
+typed data (`$field`, `$operator`) and never part of a message, so nothing
+the client made up reaches a log or a response through one (Specification
+E-047). The names in messages are the policy's, and the limits its
+numbers. Every class implements `QueryFilterException`; the interfaces
+`InvalidQueryException` (4300–4309) and `PolicyException` (4370, 4371)
+keep the names of the 2.x classes, so a `catch` of them keeps working. An
+API answers `InvalidQueryException` with 400, and `PolicyException` and
+`UnsupportedQueryException` with 500.
 
-| Code | `QueryFilterCode` case | Exception (family) | Meaning |
-|---|---|---|---|
-| QF-4300 | `InvalidInput` | `InvalidQueryException` (Validation) | `filter` is not an object of fields and groups, or a group is malformed |
-| QF-4301 | `UnknownField` | `InvalidQueryException` (Validation) | a field the policy does not hold |
-| QF-4302 | `OperatorNotAllowed` | `InvalidQueryException` (Validation) | an operator the field does not take |
-| QF-4303 | `InvalidValue` | `InvalidQueryException` (Validation) | a value that does not read as the field's type |
-| QF-4304 | `TooManyConditions` | `InvalidQueryException` (Validation) | more conditions than `maxConditions` |
-| QF-4305 | `TooDeep` | `InvalidQueryException` (Validation) | groups nested deeper than `maxDepth` |
-| QF-4306 | `ListTooLong` | `InvalidQueryException` (Validation) | more values than `maxListSize` |
-| QF-4307 | `TextTooLong` | `InvalidQueryException` (Validation) | a text longer than `maxTextLength` |
-| QF-4308 | `InvalidSort` | `InvalidQueryException` (Validation) | a sort the policy does not allow |
-| QF-4309 | `InvalidPage` | `InvalidQueryException` (Validation) | a page outside the limits |
-| QF-4370 | `InvalidPolicy` | `PolicyException` (Configuration) | a field, the limits or the default sort out of the rules |
-| QF-4371 | `ExtensionMissing` | `PolicyException` (Configuration) | ext-mongodb missing for a date in a MongoDB filter |
+| Code | `QueryFilterCode` case | Exception | Interface | Family | Named constructors |
+|---|---|---|---|---|---|
+| QF-4300 | `InvalidInput` | `MalformedFilterException` | `InvalidQueryException` | Validation | `notAnObject()`, `groupNotAList()`, `emptyGroup()`, `fieldWithoutValue()` |
+| QF-4301 | `UnknownField` | `UnknownFieldException` | `InvalidQueryException` | Validation | `notInPolicy()` |
+| QF-4302 | `OperatorNotAllowed` | `OperatorNotAllowedException` | `InvalidQueryException` | Validation | `forField()` |
+| QF-4303 | `InvalidValue` | `InvalidValueException` | `InvalidQueryException` | Validation | `notOfType()` |
+| QF-4304 | `TooManyConditions` | `TooManyConditionsException` | `InvalidQueryException` | Validation | `aboveLimit()` |
+| QF-4305 | `TooDeep` | `FilterTooDeepException` | `InvalidQueryException` | Validation | `aboveLimit()` |
+| QF-4306 | `ListTooLong` | `ListTooLongException` | `InvalidQueryException` | Validation | `aboveLimit()` |
+| QF-4307 | `TextTooLong` | `TextTooLongException` | `InvalidQueryException` | Validation | `aboveLimit()` |
+| QF-4308 | `InvalidSort` | `InvalidSortException` | `InvalidQueryException` | Validation | `malformed()`, `aboveLimit()`, `unknownField()`, `notSortable()`, `fieldTwice()` |
+| QF-4309 | `InvalidPage` | `InvalidPageException` | `InvalidQueryException` | Validation | `unknownMember()`, `numberNotCount()`, `sizeNotCount()`, `sizeAboveLimit()`, `beyondWindow()` |
+| QF-4370 | `InvalidPolicy` | `InvalidPolicyException` | `PolicyException` | Configuration | `noFields()`, `notAFieldList()`, `malformedName()`, `operatorsNotOfType()`, `fieldWithoutUse()`, `defaultSortTooLong()`, `defaultSortNotOfPolicy()`, `limitBelowOne()`, `limitsOutOfOrder()` |
+| QF-4371 | `ExtensionMissing` | `ExtensionMissingException` | `PolicyException` | Configuration | `mongodbForDates()` |
+| QF-4372 | `UnsupportedQuery` | `UnsupportedQueryException` | — | Configuration | `foreignNode()`, `groupWithoutNodes()`, `sortsNotAList()`, `pageOutOfRange()` |
 
 ```php
 use KaririCode\QueryFilter\Core\Policy\Field;
@@ -374,20 +382,20 @@ try {
     $parser->parse(['filter' => ['password_hash' => ['starts_with' => 'a']]]);
 } catch (InvalidQueryException $e) {
     var_dump($e->errorCode === QueryFilterCode::UnknownField);   // bool(true)
-    echo $e->getMessage(), "\n";   // [QF_4301] The filter names "password_hash", which is not a field the filter takes.
+    echo $e->getMessage(), "\n";   // [QF_4301] The filter names a field it does not take.
 }
 ```
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
 ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record,
 measured on the CI run of the revision, is
-[QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md).
+[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | QF 4300–4399 |
@@ -397,22 +405,51 @@ The ASVS 5.0 requirements the package touches, with the tests behind them:
 
 ## Compatibility
 
-The 24 `@api` types are covered: within 2.x, a release does not remove or
+The 37 `@api` types are covered: within 3.x, a release does not remove or
 rename a type, a public method, a public property, a constant or an enum
 case, and does not change a signature in a way that breaks a caller
-(KaririCode Specification 4.6 §32.3). The promise also covers the request
+(KaririCode Specification 4.8 §32.3). The promise also covers the request
 syntax, the codes of `QueryFilterCode`, the values of the backed enums and
 the meaning of each operator on each store. Message texts, the SQL text
 and the shape of the MongoDB and Elasticsearch documents beyond their
 meaning are not part of it; `Core\Compiler\Sql\Predicates`, `Core\Parser\Filters`
 and `Core\Parser\Values` are `@internal`.
 
+## Upgrading
+
+### From 2.x
+
+3.0.0 gives each failure its own final class (ADR-006). The codes keep
+their values, and 4372 is new.
+
+| 2.x | 3.0 |
+|---|---|
+| `InvalidQueryException::invalidInput()` | `MalformedFilterException::notAnObject()`, `groupNotAList($group)`, `emptyGroup($group)`, `fieldWithoutValue($field)`; for a compiler given another node or a `Group` without nodes, `UnsupportedQueryException::foreignNode()`, `groupWithoutNodes($group)` |
+| `InvalidQueryException::unknownField()`, `operatorNotAllowed()`, `invalidValue()` | `UnknownFieldException::notInPolicy()`, `OperatorNotAllowedException::forField()`, `InvalidValueException::notOfType($field, $type, $operator)` |
+| `InvalidQueryException::tooManyConditions()`, `tooDeep()`, `listTooLong()`, `textTooLong()` | `TooManyConditionsException::aboveLimit()`, `FilterTooDeepException::aboveLimit()`, `ListTooLongException::aboveLimit()`, `TextTooLongException::aboveLimit()` |
+| `InvalidQueryException::invalidSort()` | `InvalidSortException::malformed()`, `aboveLimit()`, `unknownField()`, `notSortable()`, `fieldTwice()`; for sorts that are not a list of `Sort`, `UnsupportedQueryException::sortsNotAList()` |
+| `InvalidQueryException::invalidPage()` | `InvalidPageException::unknownMember()`, `numberNotCount()`, `sizeNotCount()`, `sizeAboveLimit()`, `beyondWindow()`; for a `Page` below one, `UnsupportedQueryException::pageOutOfRange()` |
+| `PolicyException::invalidPolicy()` | `InvalidPolicyException::noFields()`, `notAFieldList()`, `malformedName()`, `operatorsNotOfType()`, `fieldWithoutUse()`, `defaultSortTooLong()`, `defaultSortNotOfPolicy()`, `limitBelowOne()`, `limitsOutOfOrder()` |
+| `PolicyException::extensionMissing()` | `ExtensionMissingException::mongodbForDates()` |
+| `Condition::expected()` | removed: `InvalidValueException` states what a value must be |
+
+- `InvalidQueryException` and `PolicyException` are interfaces now: a
+  `catch` of them keeps working.
+- A compiler given a node other than `Condition` and `Group`, a `Group`
+  without nodes, a `Query` whose sorts are not a list of `Sort` and a
+  `Page` below one throw `UnsupportedQueryException` (4372, Configuration)
+  instead of an `InvalidQueryException`: only the application's code builds
+  them, and a `catch` of `InvalidQueryException` or `Validation` no longer
+  takes them.
+- Messages no longer repeat a field or an operator the client sent; read
+  `$field` and `$operator`.
+
 ## Development
 
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; `require-dev` holds only
-the stores' clients the suites run against. Install kcode 1.8.0 once, on
+the stores' clients the suites run against. Install kcode 1.9.0 once, on
 PHP 8.4, then:
 
 ```bash
@@ -421,6 +458,7 @@ kcode init          # the toolchain pinned in devkit.php, into .kcode/
 composer check      # every gate CI runs, in order
 composer security   # validate, audit of both locks, secret scan
 composer sbom       # CycloneDX 1.5 to sbom.cdx.json
+composer perf-cachegrind   # the query-filter-parse lane against its baseline (Valgrind; ADR-007)
 ```
 
 | Composer script | Runs | Checks |
@@ -430,6 +468,7 @@ composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 | `psalm` | `kcode run psalm` | Psalm at error level 1, no baseline |
 | `complexity` | `kcode complexity` | the budgets of Spec §13 |
 | `perf-audit` | `kcode perf:audit` | the loops of Spec §13.3 |
+| `perf-cachegrind` | `kcode perf:cachegrind` | the instructions of the `query-filter-parse` lane, within 1% of its baseline (§13.4) |
 | `test`, `test-unit`, `test-integration`, `test-conformance` | `kcode test` | every suite, or one |
 | `mutation` | `kcode run infection` | MSI and covered MSI of at least 80%, over the unit suite |
 | `check` | the scripts above, in CI order | every gate |
@@ -451,8 +490,9 @@ documentation, its links and their anchors.
 
 ## Documentation
 
-- [SPEC-001: kariricode/query-filter 2.0.0](docs/spec/SPEC-001-query-filter.md)
-- [Architecture decision records](docs/adr) (5)
+- [SPEC-001: kariricode/query-filter 3.0.0](docs/spec/SPEC-001-query-filter.md)
+- [Architecture decision records](docs/adr) (7)
+- [QD-V480-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\QueryFilter — Documentation](docs/README.md)
 

@@ -15,7 +15,7 @@ use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 
 // ── Compiler\Sql: Predicates ─────────────────────────────────────────
 // Writes a filter tree as an SQL predicate with placeholders.
@@ -58,14 +58,14 @@ final readonly class Predicates
     ) {}
 
     /**
-     * @throws InvalidQueryException 4300 for a node that is neither a Condition nor a Group
+     * @throws UnsupportedQueryException 4372 for a node that is neither a Condition nor a Group
      */
     public function of(Node $node): string
     {
         return match (true) {
             $node instanceof Group => '(' . implode(' ' . strtoupper($node->logical->value) . ' ', array_map($this->of(...), $node->children)) . ')',
             $node instanceof Condition => $this->condition($node),
-            default => throw InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'),
+            default => throw UnsupportedQueryException::foreignNode(),
         };
     }
 

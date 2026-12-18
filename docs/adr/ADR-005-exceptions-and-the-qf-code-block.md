@@ -58,3 +58,12 @@ messages that reach logs.
   https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
 - OWASP ASVS 5.0, V2.2.1: https://github.com/OWASP/ASVS/tree/v5.0.0
 - KaririCode Specification 4.6.0, E-047.
+
+## Amendment (3.0.0, 2026-12-18)
+
+ADR-006 gives each code its own final class. The two classes of this record
+become interfaces of the same names, and 4372 (`UnsupportedQueryException`,
+Configuration) joins the range 4370–4399 for query objects the
+application's code builds of the wrong form. Messages no longer repeat a
+name the client sent, even a plain one: it is typed data. The block, its
+layout and the two families stay as this record decided.

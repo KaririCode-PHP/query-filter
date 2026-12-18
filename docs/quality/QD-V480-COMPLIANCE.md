@@ -1,0 +1,89 @@
+# QD-V480-COMPLIANCE: kariricode/query-filter
+
+Quality record against KaririCode Specification 4.8.1 (§29.4), written from
+measured runs: a local run of the pull request at `9781996a69745787eac2f35600e84bcaf9ec9851`
+(2026-12-18), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+`a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
+tools locked in `devkit.lock`; the CI run of `main` replaces it before
+the release.
+
+**Status: PASS** — every §29.1 check that applies ran and passed.
+
+**Standards:** Specification 4.8.1; ARFA 1.3 level 1; ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`).
+
+## Gates (§29.1)
+
+| Check | Command | Budget | Measured | Result |
+|---|---|---|---|---|
+| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 75 files to fix | pass |
+| Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
+| Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
+| Complexity | `composer complexity` | §13 budgets | 133 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 40 file(s) in 68 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4) | query-filter-parse 25,539,975 (opcache) and 21,140,783 (jit) instructions per steady pass, PHP 8.4.28, with `opcache.file_update_protection=0`; a pass reads 100 query strings against a policy of five fields, each with four conditions in an "or" group, two sorts and a page, and compiles each to PostgreSQL with `SqlCompiler` (local run; ADR-007) | pass |
+| Tests | `composer test` | every suite passes, none skipped in CI; failOn* set | 645 tests, 1374 assertions, 243 skipped (unit, integration on six stores, conformance) | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 96%, mutation code coverage 100%, 36 escaped | pass |
+| Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
+| Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
+| Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 6 examples: 4 passed, 0 failed, 2 illustrative not run. | pass |
+
+PHPStan and Psalm run without a baseline, and the complexity baseline
+(`tools/complexity-baseline.json`) and the `perf:audit` baseline are empty.
+Mutation testing runs over the unit suite, which checks each compiler's
+output whole. The escaped mutants are equivalent: the fallbacks of an
+incomparable value in `ArrayFilter` (`?? -1` and `?? 1`, which any other
+negative or positive number replaces), the sign of a comparison that only
+`eq` reads, a factor that keeps the order of milliseconds, a check that
+narrows a type PHP already narrowed, and the throw of a missing
+ext-mongodb, which CI always loads.
+
+## The six stores
+
+The integration suite runs the 48 scenarios of `tests/Support/Orders.php`
+on each store and compares the ids, in order, with `ArrayFilter`'s:
+
+| Store | Version | How CI runs it |
+|---|---|---|
+| SQLite | the one in PHP's pdo_sqlite | in memory |
+| PostgreSQL | 16, alpine image pinned by digest | service container, texts in `COLLATE "C"` |
+| MariaDB | 10.11, image pinned by digest | service container, texts in `utf8mb4_bin` |
+| MongoDB | 9.0.9, official archive, SHA-256 checked | one node on 127.0.0.1 |
+| Elasticsearch | 9.6.0, official archive, SHA-512 checked | one node on 127.0.0.1, security off on this throwaway node |
+| OpenSearch | 3.10.1, official archive, SHA-512 checked | one node on 127.0.0.1 |
+
+The scenarios cover every operator on every type, the characters each
+store treats as special (`%`, `_`, `*`, `?`, `!`, `\`), letter case, absent
+and null values, empty texts, absent values in both sort directions, dates
+with offsets and milliseconds, nested `and` and `or`, and paging.
+
+## Lowest dependencies
+
+`composer update --prefer-lowest` resolves kariricode/exception 2.1.7,
+kariricode/contract 2.14.1, kariricode/database 4.4.0, kariricode/nosql
+4.2.0, kariricode/service-client 4.2.0, mongodb/mongodb 2.5.0 and psr/log
+3.0.0; the suites pass on them on PHP 8.5.13 (591 tests, 1478 assertions),
+against the same six stores.
+
+## Reproduction
+
+CI repeats every row above on each push to `main` and on each pull request
+(the local run), except the instruction counts, which need Valgrind and the
+PHP build of the baseline: `composer perf-cachegrind` repeats them locally
+(ADR-007).
+
+## Not automated
+
+Open, not scored (E-006):
+
+- G2: the content criteria C1–C5 of the documentation, beyond the examples
+  that run.
+- G3: a manual review for P0 issues.
+- The coverage floors of §19.5: CI does not publish a coverage report.
+- MySQL itself: CI runs MariaDB 10.11, which speaks the same dialect for
+  every predicate the compiler writes.
+
+## Open items
+
+| Item | Owner |
+|---|---|
+| Signed tag for the release (§32.2) | author |

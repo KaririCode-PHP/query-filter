@@ -9,6 +9,8 @@ use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidValueException;
+use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
 
 // ── Ast: Condition ───────────────────────────────────────────────────
 // One field, one operator, one value: `total >= 100`.
@@ -51,35 +53,17 @@ final readonly class Condition implements Node
         string|int|float|bool|DateTimeImmutable|array $value,
     ) {
         if (!$field->takes($operator)) {
-            throw InvalidQueryException::operatorNotAllowed($field->name, $operator->value);
+            throw OperatorNotAllowedException::forField($field->name, $operator->value);
         }
 
         $values = is_array($value) === $operator->takesList() ? (is_array($value) ? $value : [$value]) : [];
         $checked = [];
 
         foreach (array_is_list($values) ? $values : [] as $one) {
-            $checked[] = self::checked(type: $field->type, operator: $operator, value: $one) ?? throw InvalidQueryException::invalidValue($field->name, self::expected($field->type, $operator));
+            $checked[] = self::checked(type: $field->type, operator: $operator, value: $one) ?? throw InvalidValueException::notOfType(field: $field->name, type: $field->type, operator: $operator);
         }
 
-        $this->values = $checked === [] ? throw InvalidQueryException::invalidValue($field->name, self::expected($field->type, $operator)) : $checked;
-    }
-
-    /** What a value for the operator and type must be, for messages. */
-    public static function expected(FieldType $type, Operator $operator): string
-    {
-        $one = match ($type) {
-            FieldType::Text => 'a text',
-            FieldType::Integer => 'an integer',
-            FieldType::Number => 'a number',
-            FieldType::Boolean => 'true or false',
-            FieldType::DateTime => 'a date and time (RFC 3339, to the millisecond)',
-        };
-
-        return match (true) {
-            $operator === Operator::Exists => 'true or false',
-            $operator->takesList() => "a list of one or more values, each {$one}",
-            default => $one,
-        };
+        $this->values = $checked === [] ? throw InvalidValueException::notOfType(field: $field->name, type: $field->type, operator: $operator) : $checked;
     }
 
     /** The value when it is of the type the operator and the field take; null otherwise. */

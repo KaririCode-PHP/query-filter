@@ -8,7 +8,7 @@ use KaririCode\QueryFilter\Core\Ast\Sort;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +29,7 @@ final class SortTest extends TestCase
     #[Test]
     public function aFieldThatIsNotSortableCannotBeSorted(): void
     {
-        $this->expectExceptionObject(InvalidQueryException::invalidSort('names "note", which cannot be sorted'));
+        $this->expectExceptionObject(InvalidSortException::notSortable('note'));
 
         new Sort(new Field('note', FieldType::Text));
     }

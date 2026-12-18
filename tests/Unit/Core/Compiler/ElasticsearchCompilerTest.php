@@ -6,7 +6,7 @@ namespace KaririCode\QueryFilter\Tests\Unit\Core\Compiler;
 
 use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Core\Compiler\ElasticsearchCompiler;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\Tests\Support\CompilerFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -79,7 +79,7 @@ final class ElasticsearchCompilerTest extends TestCase
     #[Test]
     public function aNodeOfAnotherKindIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'));
+        $this->expectExceptionObject(UnsupportedQueryException::foreignNode());
 
         (new ElasticsearchCompiler())->compile(new Query(new class implements Node {}));
     }

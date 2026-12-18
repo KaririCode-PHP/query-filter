@@ -7,7 +7,8 @@ namespace KaririCode\QueryFilter;
 use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Core\Ast\Page;
 use KaririCode\QueryFilter\Core\Ast\Sort;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 
 // ── Query ────────────────────────────────────────────────────────────
 // A filter, its sort and its page, checked against a policy.
@@ -42,7 +43,8 @@ final readonly class Query
     /**
      * @param list<Sort> $sorts
      *
-     * @throws InvalidQueryException 4308 for sorts that are not a list of Sort, or a field sorted twice
+     * @throws UnsupportedQueryException 4372 for sorts that are not a list of Sort
+     * @throws InvalidSortException      4308 for a field sorted twice
      */
     public function __construct(
         public ?Node $filter = null,
@@ -50,13 +52,14 @@ final readonly class Query
         public Page $page = new Page(),
     ) {
         if (!array_is_list($sorts)) {
-            throw InvalidQueryException::invalidSort('must be a list of sorts');
+            throw UnsupportedQueryException::sortsNotAList();
         }
 
         $names = array_map(self::name(...), $sorts);
+        $twice = array_diff_key($names, array_unique($names));
 
-        if (count(array_unique($names)) !== count($names)) {
-            throw InvalidQueryException::invalidSort('names each field once');
+        if ($twice !== []) {
+            throw InvalidSortException::fieldTwice(reset($twice));
         }
 
         $this->sorts = $sorts;
@@ -64,6 +67,6 @@ final readonly class Query
 
     private static function name(mixed $sort): string
     {
-        return $sort instanceof Sort ? $sort->field->name : throw InvalidQueryException::invalidSort('must be a list of sorts');
+        return $sort instanceof Sort ? $sort->field->name : throw UnsupportedQueryException::sortsNotAList();
     }
 }

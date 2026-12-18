@@ -12,7 +12,7 @@ use KaririCode\QueryFilter\Core\Ast\Sort;
 use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\Logical;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 
 // ── Compiler: ElasticsearchCompiler ──────────────────────────────────
@@ -51,7 +51,7 @@ final readonly class ElasticsearchCompiler
     /**
      * @return array{query: array<string, mixed>, sort: list<array<string, array{order: string, missing: string}>>, from: int, size: int}
      *
-     * @throws InvalidQueryException 4300 for a filter node that is neither a Condition nor a Group
+     * @throws UnsupportedQueryException 4372 for a filter node that is neither a Condition nor a Group
      */
     public function compile(Query $query): array
     {
@@ -70,7 +70,7 @@ final readonly class ElasticsearchCompiler
             $node instanceof Group && $node->logical === Logical::And => ['bool' => ['filter' => array_map(self::node(...), $node->children)]],
             $node instanceof Group => ['bool' => ['should' => array_map(self::node(...), $node->children), 'minimum_should_match' => 1]],
             $node instanceof Condition => self::condition($node),
-            default => throw InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'),
+            default => throw UnsupportedQueryException::foreignNode(),
         };
     }
 

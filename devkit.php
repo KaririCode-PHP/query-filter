@@ -34,4 +34,12 @@ return [
             ],
         ],
     ],
+    'performance' => [
+        'benchmarks' => [
+            'query-filter-parse' => ['script' => 'tools/quality/lane-parse.php'],
+        ],
+        'modes' => ['opcache', 'jit'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
 ];

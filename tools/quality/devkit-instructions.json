@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "query-filter-parse/jit": {
+            "instructions": 21140783,
+            "ratio": null
+        },
+        "query-filter-parse/opcache": {
+            "instructions": 25539975,
+            "ratio": null
+        }
+    }
+}

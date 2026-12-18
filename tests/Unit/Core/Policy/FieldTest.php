@@ -7,7 +7,7 @@ namespace KaririCode\QueryFilter\Tests\Unit\Core\Policy;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Exception\PolicyException;
+use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Field::class)]
 #[CoversClass(FieldType::class)]
-#[CoversClass(PolicyException::class)]
+#[CoversClass(InvalidPolicyException::class)]
 final class FieldTest extends TestCase
 {
     #[Test]
@@ -103,14 +103,15 @@ final class FieldTest extends TestCase
     #[DataProvider('badNames')]
     public function aNameOrATargetOutOfTheRulesIsRefused(string $name): void
     {
-        self::assertRefused(static fn(): Field => new Field($name, FieldType::Text), 'names fields and targets by one to four dot-separated identifiers');
-        self::assertRefused(static fn(): Field => new Field('field', FieldType::Text, target: $name), 'names fields and targets');
+        self::assertSame($name, self::assertRefused(static fn(): Field => new Field($name, FieldType::Text), 'is not one to four dot-separated identifiers of letters, digits and "_".')->name);
+        self::assertSame($name, self::assertRefused(static fn(): Field => new Field('field', FieldType::Text, target: $name), 'is not one to four dot-separated identifiers')->name);
+        self::assertSame($name, self::assertRefused(static fn(): Field => new Field($name, FieldType::Text, target: 'stored_as'), 'is not one to four dot-separated identifiers')->name, 'a valid target does not excuse the name');
     }
 
     #[Test]
     public function anOperatorTheTypeDoesNotTakeIsRefused(): void
     {
-        self::assertRefused(static fn(): Field => new Field('price', FieldType::Number, operators: [Operator::Contains]), 'a list of operators its type takes, each once');
+        self::assertSame('price', self::assertRefused(static fn(): Field => new Field('price', FieldType::Number, operators: [Operator::Contains]), 'The field "price" lists operators its type takes, each once.')->name);
         self::assertRefused(static fn(): Field => new Field('paid', FieldType::Boolean, operators: [Operator::Gt]), 'each once');
     }
 
@@ -127,19 +128,21 @@ final class FieldTest extends TestCase
     #[Test]
     public function aFieldWithNoOperatorMustSort(): void
     {
-        self::assertRefused(static fn(): Field => new Field('rank', FieldType::Integer, operators: []), 'gives a field at least one operator, or makes it sortable');
+        self::assertSame('rank', self::assertRefused(static fn(): Field => new Field('rank', FieldType::Integer, operators: []), 'The field "rank" takes at least one operator, or is sortable.')->name);
     }
 
     /** @param \Closure(): mixed $build */
-    private static function assertRefused(\Closure $build, string $rule): void
+    private static function assertRefused(\Closure $build, string $rule): InvalidPolicyException
     {
         try {
             $build();
-            self::fail('a PolicyException was expected');
-        } catch (PolicyException $error) {
+            self::fail('an InvalidPolicyException was expected');
+        } catch (InvalidPolicyException $error) {
             self::assertSame(QueryFilterCode::InvalidPolicy, $error->errorCode);
-            self::assertStringStartsWith('[QF_4370] The policy setting "fields" ', $error->getMessage());
+            self::assertStringStartsWith('[QF_4370] ', $error->getMessage());
             self::assertStringContainsString($rule, $error->getMessage());
+
+            return $error;
         }
     }
 }

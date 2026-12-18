@@ -15,7 +15,7 @@ use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Logical;
 use KaririCode\QueryFilter\Enum\Operator;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 
 // ── Compiler: ArrayFilter ────────────────────────────────────────────
@@ -55,7 +55,7 @@ final readonly class ArrayFilter
      *
      * @return list<array<array-key, mixed>>
      *
-     * @throws InvalidQueryException 4300 for a filter node that is neither a Condition nor a Group
+     * @throws UnsupportedQueryException 4372 for a filter node that is neither a Condition nor a Group
      */
     public function apply(Query $query, iterable $rows): array
     {
@@ -81,7 +81,7 @@ final readonly class ArrayFilter
             $node instanceof Group && $node->logical === Logical::And => array_filter($node->children, static fn(Node $child): bool => !self::matches($child, $row)) === [],
             $node instanceof Group => array_filter($node->children, static fn(Node $child): bool => self::matches($child, $row)) !== [],
             $node instanceof Condition => self::holds($node, self::read($node->field, $row)),
-            default => throw InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'),
+            default => throw UnsupportedQueryException::foreignNode(),
         };
     }
 

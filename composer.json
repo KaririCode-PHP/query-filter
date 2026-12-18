@@ -37,13 +37,13 @@
     },
     "require-dev": {
         "kariricode/database": "^5.0",
-        "kariricode/nosql": "^5.0",
+        "kariricode/nosql": "^6.0",
         "mongodb/mongodb": "^2.5"
     },
     "suggest": {
         "ext-mongodb": "Dates in the filters of MongoCompiler (2.5 or later)",
         "kariricode/database": "The Platform and QueryBuilder of SqlCompiler (^5.0)",
-        "kariricode/nosql": "MongoDocumentClient and RestSearchClient, which run what MongoCompiler and ElasticsearchCompiler write (^5.0)"
+        "kariricode/nosql": "MongoDocumentClient and RestSearchClient, which run what MongoCompiler and ElasticsearchCompiler write (^6.0)"
     },
     "autoload": {
         "psr-4": {
@@ -71,11 +71,11 @@
                 "version": "5.0",
                 "level": 2
             },
-            "spec": "4.6.0",
+            "spec": "4.8.1",
             "error-code-range": "QF 4300–4399"
         },
         "branch-alias": {
-            "dev-main": "2.x-dev"
+            "dev-main": "3.x-dev"
         }
     },
     "scripts": {
@@ -87,6 +87,7 @@
         "psalm": "kcode run psalm --no-cache --show-info=false",
         "complexity": "kcode complexity src tools/complexity-baseline.json",
         "perf-audit": "kcode perf:audit",
+        "perf-cachegrind": "kcode --no-docker perf:cachegrind",
         "mutation": [
             "Composer\\Config::disableProcessTimeout",
             "kcode run infection --threads=2 --only-covering-test-cases --no-progress --show-mutations=0"
@@ -118,6 +119,7 @@
         "psalm": "Psalm at errorLevel 1",
         "complexity": "Spec §13 budgets: cyclomatic, nesting, parameters",
         "perf-audit": "Spec §13.3: loops whose cost grows with the square of their array",
+        "perf-cachegrind": "Spec §13.4: the instructions of the query-filter-parse lane against tools/quality/devkit-instructions.json (Valgrind)",
         "mutation": "Infection over the unit suite: MSI and covered MSI >= 80",
         "security": "composer audit of the runtime and the toolchain, and a secret scan",
         "sbom": "CycloneDX 1.5 SBOM from composer.lock",

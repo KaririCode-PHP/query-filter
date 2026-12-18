@@ -18,8 +18,18 @@ use KaririCode\QueryFilter\Enum\Direction;
 use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Enum\Logical;
 use KaririCode\QueryFilter\Enum\Operator;
+use KaririCode\QueryFilter\Exception\FilterTooDeepException;
+use KaririCode\QueryFilter\Exception\InvalidPageException;
 use KaririCode\QueryFilter\Exception\InvalidQueryException;
+use KaririCode\QueryFilter\Exception\InvalidSortException;
+use KaririCode\QueryFilter\Exception\InvalidValueException;
+use KaririCode\QueryFilter\Exception\ListTooLongException;
+use KaririCode\QueryFilter\Exception\MalformedFilterException;
+use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
+use KaririCode\QueryFilter\Exception\TextTooLongException;
+use KaririCode\QueryFilter\Exception\TooManyConditionsException;
+use KaririCode\QueryFilter\Exception\UnknownFieldException;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,7 +40,16 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(QueryParser::class)]
 #[CoversClass(Filters::class)]
 #[CoversClass(Values::class)]
-#[CoversClass(InvalidQueryException::class)]
+#[CoversClass(FilterTooDeepException::class)]
+#[CoversClass(InvalidPageException::class)]
+#[CoversClass(InvalidSortException::class)]
+#[CoversClass(InvalidValueException::class)]
+#[CoversClass(ListTooLongException::class)]
+#[CoversClass(MalformedFilterException::class)]
+#[CoversClass(OperatorNotAllowedException::class)]
+#[CoversClass(TextTooLongException::class)]
+#[CoversClass(TooManyConditionsException::class)]
+#[CoversClass(UnknownFieldException::class)]
 final class QueryParserTest extends TestCase
 {
     // ── The whole query ──────────────────────────────────────────────────
@@ -96,15 +115,17 @@ final class QueryParserTest extends TestCase
     /** @return iterable<string, array{mixed, string}> */
     public static function malformedFilters(): iterable
     {
-        yield 'a text' => ['paid', 'The filter parameter must be an object of fields and groups.'];
-        yield 'a list' => [['paid'], 'The filter parameter must be an object of fields and groups.'];
-        yield 'a group that is not a list' => [['or' => 'paid'], 'The filter parameter must give "or" a list of filters.'];
-        yield 'an empty group' => [['and' => []], 'The filter parameter must give "and" a list of filters.'];
-        yield 'a group with keys' => [['or' => ['a' => ['status' => 'paid']]], 'The filter parameter must give "or" a list of filters.'];
-        yield 'a group of empty filters' => [['or' => [[], []]], 'The filter parameter must give "or" filters that are not empty.'];
-        yield 'a group member that is a text' => [['or' => ['paid']], 'The filter parameter must be an object of fields and groups.'];
-        yield 'an empty operator object' => [['status' => []], 'The filter parameter must give "status" a value or an object of operators.'];
-        yield 'a list for a field' => [['status' => ['paid', 'open']], 'The filter parameter must give "status" a value or an object of operators.'];
+        $object = 'A filter is an object of fields and "and" or "or" groups.';
+
+        yield 'a text' => ['paid', $object];
+        yield 'a list' => [['paid'], $object];
+        yield 'a group that is not a list' => [['or' => 'paid'], 'The "or" group holds a list of filters.'];
+        yield 'an empty group' => [['and' => []], 'The "and" group holds a list of filters.'];
+        yield 'a group with keys' => [['or' => ['a' => ['status' => 'paid']]], 'The "or" group holds a list of filters.'];
+        yield 'a group of empty filters' => [['or' => [[], []]], 'The "or" group holds at least one filter that is not empty.'];
+        yield 'a group member that is a text' => [['or' => ['paid']], $object];
+        yield 'an empty operator object' => [['status' => []], 'The field "status" takes a value or an object of operators.'];
+        yield 'a list for a field' => [['status' => ['paid', 'open']], 'The field "status" takes a value or an object of operators.'];
     }
 
     #[Test]
@@ -115,20 +136,29 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
-    public function aFieldThePolicyLacksIsNamedOnlyWhenItIsAName(): void
+    public function aFieldThePolicyLacksIsTypedDataAndNeverInTheMessage(): void
     {
-        self::assertRefused(['filter' => ['password' => 'x']], QueryFilterCode::UnknownField, 'The filter names "password", which is not a field the filter takes.');
-        self::assertRefused(['filter' => ['<script>' => 'x']], QueryFilterCode::UnknownField, 'The filter names a name, which is not a field the filter takes.');
-        self::assertRefused(['filter' => ['or' => [['5' => 'x']]]], QueryFilterCode::UnknownField, 'The filter names a name, which is not a field the filter takes.');
+        $unknown = 'The filter names a field it does not take.';
+
+        foreach (['password' => ['password' => 'x'], '<script>' => ['<script>' => 'x'], '5' => ['or' => [['5' => 'x']]]] as $name => $filter) {
+            $error = self::assertRefused(['filter' => $filter], QueryFilterCode::UnknownField, $unknown);
+
+            self::assertInstanceOf(UnknownFieldException::class, $error);
+            self::assertSame((string) $name, $error->field);
+        }
     }
 
     #[Test]
-    public function anOperatorIsNamedOnlyWhenItLooksLikeOne(): void
+    public function anOperatorTheClientSentIsTypedDataAndNeverInTheMessage(): void
     {
-        self::assertRefused(['filter' => ['total' => ['like' => '1']]], QueryFilterCode::OperatorNotAllowed, 'The field "total" does not take "like".');
-        self::assertRefused(['filter' => ['total' => ['$where' => '1']]], QueryFilterCode::OperatorNotAllowed, 'The field "total" does not take an operator.');
-        self::assertRefused(['filter' => ['total' => ['contains' => '1']]], QueryFilterCode::OperatorNotAllowed, 'The field "total" does not take "contains".');
-        self::assertRefused(['filter' => ['total' => [str_repeat('a', 33) => '1']]], QueryFilterCode::OperatorNotAllowed, 'The field "total" does not take an operator.');
+        $refused = 'The field "total" does not take this operator.';
+
+        foreach (['like', '$where', 'contains', str_repeat('a', 33)] as $operator) {
+            $error = self::assertRefused(['filter' => ['total' => [$operator => '1']]], QueryFilterCode::OperatorNotAllowed, $refused);
+
+            self::assertInstanceOf(OperatorNotAllowedException::class, $error);
+            self::assertSame($operator, $error->operator);
+        }
     }
 
     #[Test]
@@ -308,21 +338,22 @@ final class QueryParserTest extends TestCase
     /** @return iterable<string, array{mixed, string}> */
     public static function badSorts(): iterable
     {
-        $names = 'The sort must be one or more field names, separated by commas.';
+        $names = 'The sort is one or more field names, separated by commas.';
+        $unknown = 'The sort names a field the policy does not have.';
 
         yield 'an integer' => [7, $names];
         yield 'an empty list' => [[], $names];
         yield 'a list with keys' => [['a' => 'total'], $names];
         yield 'too many' => ['total,id,created_at,items', 'The sort holds more than 3 fields.'];
-        yield 'an unknown field' => ['price', 'The sort names "price", which is not a field.'];
-        yield 'nothing' => ['', 'The sort names something that is not a field.'];
-        yield 'a minus alone' => ['-', 'The sort names something that is not a field.'];
-        yield 'two minuses' => ['--total', 'The sort names something that is not a field.'];
-        yield 'a plus' => ['+total', 'The sort names something that is not a field.'];
-        yield 'a space' => ['total, id', 'The sort names something that is not a field.'];
-        yield 'not a text' => [[7], 'The sort names something that is not a field.'];
-        yield 'a field that cannot be sorted' => ['status', 'The sort names "status", which cannot be sorted.'];
-        yield 'a field twice' => ['total,-total', 'The sort names each field once.'];
+        yield 'an unknown field' => ['price', $unknown];
+        yield 'nothing' => ['', $unknown];
+        yield 'a minus alone' => ['-', $unknown];
+        yield 'two minuses' => ['--total', $unknown];
+        yield 'a plus' => ['+total', $unknown];
+        yield 'a space' => ['total, id', $unknown];
+        yield 'not a text' => [[7], $unknown];
+        yield 'a field that cannot be sorted' => ['status', 'The field "status" cannot be sorted.'];
+        yield 'a field twice' => ['total,-total', 'The sort names the field "total" twice.'];
     }
 
     #[Test]
@@ -347,8 +378,8 @@ final class QueryParserTest extends TestCase
     /** @return iterable<string, array{mixed, string}> */
     public static function badPages(): iterable
     {
-        $number = 'The page number must be a whole number from 1.';
-        $size = 'The page size must be a whole number from 1.';
+        $number = 'The page number is a whole number from 1.';
+        $size = 'The page size is a whole number from 1.';
 
         yield 'a text' => ['2', 'The page takes only page[number] and page[size].'];
         yield 'another key' => [['offset' => '10'], 'The page takes only page[number] and page[size].'];
@@ -362,9 +393,9 @@ final class QueryParserTest extends TestCase
         yield 'a number as a float' => [['number' => 2.0], $number];
         yield 'size zero' => [['size' => '0'], $size];
         yield 'a size that is a word' => [['size' => 'all'], $size];
-        yield 'a size past the largest' => [['size' => '51'], 'The page size must be at most 50.'];
-        yield 'a page past the window' => [['number' => '21', 'size' => '50'], 'The page must end within the first 1000 results.'];
-        yield 'a page far past the window' => [['number' => '999999999'], 'The page must end within the first 1000 results.'];
+        yield 'a size past the largest' => [['size' => '51'], 'The page size is at most 50.'];
+        yield 'a page past the window' => [['number' => '21', 'size' => '50'], 'The page ends within the first 1000 results.'];
+        yield 'a page far past the window' => [['number' => '999999999'], 'The page ends within the first 1000 results.'];
     }
 
     #[Test]
@@ -420,7 +451,7 @@ final class QueryParserTest extends TestCase
     }
 
     /** @param array<array-key, mixed> $parameters */
-    private static function assertRefused(array $parameters, QueryFilterCode $code, string $message): void
+    private static function assertRefused(array $parameters, QueryFilterCode $code, string $message): InvalidQueryException
     {
         try {
             self::parse($parameters);
@@ -428,6 +459,8 @@ final class QueryParserTest extends TestCase
         } catch (InvalidQueryException $error) {
             self::assertSame($code, $error->errorCode);
             self::assertSame(sprintf('[QF_%d] %s', $code->value, $message), $error->getMessage());
+
+            return $error;
         }
     }
 }

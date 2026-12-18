@@ -7,9 +7,9 @@ namespace KaririCode\QueryFilter\Tests\Unit\Core\Compiler;
 use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Core\Compiler\MongoCompiler;
 use KaririCode\QueryFilter\Core\Compiler\MongoQuery;
-use KaririCode\QueryFilter\Exception\InvalidQueryException;
-use KaririCode\QueryFilter\Exception\PolicyException;
+use KaririCode\QueryFilter\Exception\ExtensionMissingException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
+use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\Tests\Support\CompilerFixture;
 use MongoDB\BSON\UTCDateTime;
@@ -93,8 +93,8 @@ final class MongoCompilerTest extends TestCase
 
         try {
             (new MongoCompiler())->compile($query);
-            self::fail('a PolicyException was expected');
-        } catch (PolicyException $error) {
+            self::fail('an ExtensionMissingException was expected');
+        } catch (ExtensionMissingException $error) {
             self::assertSame(QueryFilterCode::ExtensionMissing, $error->errorCode);
             self::assertSame('[QF_4371] The mongodb extension is needed for dates in a MongoDB filter, and it is not loaded.', $error->getMessage());
         }
@@ -103,7 +103,7 @@ final class MongoCompilerTest extends TestCase
     #[Test]
     public function aNodeOfAnotherKindIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidQueryException::invalidInput('filter', 'must be built of Condition and Group nodes'));
+        $this->expectExceptionObject(UnsupportedQueryException::foreignNode());
 
         (new MongoCompiler())->compile(new Query(new class implements Node {}));
     }
