@@ -4,6 +4,21 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- An opt-in keyset seek, experimental (SPEC-001 §4.1, ADR-008):
+  `KeysetPage`, `SeekBoundary` and `SeekDirection` describe a page after or
+  before a boundary of integer keys; `SeekQuery` turns a query into the
+  rows past the boundary with one probe row, within the limits of the
+  policy, and `SeekResult` drops the probe and restores the order of the
+  sorts. Offset paging is unchanged. The integration suite walks each seek
+  forward and backward on the six stores against `ArrayFilter`.
+- `UnsupportedQueryException::invalidSeekBoundary()`, `invalidSeekSize()`,
+  `invalidSeekSorts()`, `seekBeyondLimits()` and `invalidSeekRows()`, one
+  per rule a seek can break.
+
 ## [3.0.0] — 2026-12-18
 
 Conformance with KaririCode Specification 4.8.1: each failure has its own

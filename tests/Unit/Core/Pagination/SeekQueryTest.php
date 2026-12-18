@@ -129,7 +129,7 @@ final class SeekQueryTest extends TestCase
     #[Test]
     public function rejectsBoundaryKeysThatAreNotAListOfIntegers(): void
     {
-        foreach (['keys by name' => ['id' => 5], 'a text key' => ['5']] as $case => $keys) {
+        foreach (['keys by name' => ['id' => 5], 'a text key' => ['5'], 'a null key' => [null]] as $case => $keys) {
             try {
                 // @phpstan-ignore argument.type (keys from outside the types are the point)
                 new SeekBoundary($keys);

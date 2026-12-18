@@ -130,8 +130,11 @@ The original offset API is unchanged.
 - No snapshot consistency, opaque token security or native search_after
   support is claimed by this experimental adapter.
 
-Acceptance requires cross-store equivalence, offset regression tests and
-the pinned DevKit assurance profile. Until those gates pass, this section
+SeekQueryTest checks each rejection; BackendTestCase walks every seek
+forward and backward on the six stores and compares each walk with
+ArrayFilter. Acceptance requires cross-store equivalence, offset
+regression tests and the pinned DevKit assurance profile; ADR-008 records
+the gates and their evidence. Until those gates pass, this section
 describes a candidate feature, not an accepted production capability.
 
 ## 5. Compilers

@@ -36,6 +36,7 @@ Where each decision about `kariricode/query-filter` 2.0.0 is written down, and h
 | [ADR-005](adr/ADR-005-exceptions-and-the-qf-code-block.md) | Which family each exception belongs to, and how the QF block is laid out |
 | [ADR-006](adr/ADR-006-one-class-per-failure.md) | Why each code has its own final class, and which rules only the application's code breaks |
 | [ADR-007](adr/ADR-007-the-parse-lane.md) | How the instructions of reading and compiling a query are kept |
+| [ADR-008](adr/ADR-008-cursor-pagination.md) | How a keyset seek pages past a boundary, and what the HTTP layer owns of the cursor |
 | [SPEC-001](spec/SPEC-001-query-filter.md) | Normative behaviour: the types, the request, the compilers and the known limits |
 | [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
