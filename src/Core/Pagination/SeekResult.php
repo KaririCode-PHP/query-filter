@@ -14,6 +14,8 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  * Preconditions: rows are in effective traversal order.
  * Thread-safety: immutable container.
  * Side effects: none.
+ * Example: new SeekResult(new KeysetPage(2), []);
+ *
  * References: ADR-008.
  *
  * @api
