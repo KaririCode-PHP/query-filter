@@ -66,4 +66,47 @@ final class SeekQueryTest extends TestCase
         self::assertSame([['id' => 2], ['id' => 3]], $result->rows);
         self::assertTrue($result->hasMore);
     }
+
+    #[Test]
+    public function rejectsInvalidSeekConfigurations(): void
+    {
+        $id = new Sort(new Field('id', FieldType::Integer, sortable: true));
+        $text = new Sort(new Field('name', FieldType::Text, sortable: true));
+        $alias = new Sort(new Field('alias', FieldType::Integer, target: 'id', sortable: true));
+        $cases = [
+            [new Query(), new KeysetPage(), 'id'],
+            [new Query(sorts: [$id]), new KeysetPage(), 'other'],
+            [new Query(sorts: [$id]), new KeysetPage(101), 'id'],
+            [new Query(sorts: [$id]), new KeysetPage(1, new SeekBoundary([1, 2])), 'id'],
+            [new Query(sorts: [$text]), new KeysetPage(), 'name'],
+            [new Query(sorts: [$alias, $id]), new KeysetPage(), 'id'],
+        ];
+
+        foreach ($cases as [$query, $page, $key]) {
+            try {
+                (new SeekQuery())->build($query, $page, $key, new Limits());
+                self::fail('Invalid seek configuration was accepted.');
+            } catch (UnsupportedQueryException $error) {
+                self::assertStringContainsString('QF_4372', $error->getMessage());
+            }
+        }
+    }
+
+    #[Test]
+    public function refusesAnUnauthorizedComparison(): void
+    {
+        $query = new Query(sorts: [
+            new Sort(new Field('id', FieldType::Integer, operators: [], sortable: true)),
+        ]);
+        $this->expectException(\KaririCode\QueryFilter\Exception\OperatorNotAllowedException::class);
+        (new SeekQuery())->build($query, new KeysetPage(1, new SeekBoundary([1])), 'id', new Limits());
+    }
+
+    #[Test]
+    public function anEmptyResultHasNoContinuation(): void
+    {
+        $result = new SeekResult(new KeysetPage(2), []);
+        self::assertSame([], $result->rows);
+        self::assertFalse($result->hasMore);
+    }
 }
