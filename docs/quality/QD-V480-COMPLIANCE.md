@@ -21,8 +21,8 @@ tools locked in `devkit.lock`. The component version is 3.0.0, released from thi
 | Complexity | `composer complexity` | §13 budgets | 133 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 40 file(s) in 74 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4) | query-filter-parse 25,539,975 (opcache) and 21,140,783 (jit) instructions per steady pass, PHP 8.4.28, with `opcache.file_update_protection=0`; a pass reads 100 query strings against a policy of five fields, each with four conditions in an "or" group, two sorts and a page, and compiles each to PostgreSQL with `SqlCompiler` (local run; ADR-007) | pass |
-| Tests | `composer test` | every suite passes, none skipped in CI; failOn* set | 645 tests, 1913 assertions, 243 skipped (unit, integration on six stores, conformance) | pass |
-| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 98%, mutation code coverage 100%, 12 escaped | pass |
+| Tests | `composer test` | every suite passes, none skipped in CI; failOn* set | 645 tests, 1913 assertions (unit, integration on six stores, conformance) | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 98%, mutation code coverage 100%, 12 escaped (equivalent, below) | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 6 examples: 4 passed, 0 failed, 2 illustrative not run. | pass |
@@ -34,7 +34,8 @@ output whole. The escaped mutants are equivalent: the fallbacks of an
 incomparable value in `ArrayFilter` (`?? -1` and `?? 1`, which any other
 negative or positive number replaces), the sign of a comparison that only
 `eq` reads, a factor that keeps the order of milliseconds, a check that
-narrows a type PHP already narrowed, and the throw of a missing
+narrows a type PHP already narrowed, a placeholder in a policy's operator
+check that the filter after it drops anyway, and the throw of a missing
 ext-mongodb, which CI always loads.
 
 ## The six stores
@@ -61,7 +62,7 @@ with offsets and milliseconds, nested `and` and `or`, and paging.
 `composer update --prefer-lowest` resolves kariricode/exception 2.1.7,
 kariricode/contract 2.14.1, kariricode/database 5.0.0, kariricode/nosql
 6.0.0, kariricode/service-client 5.0.0, mongodb/mongodb 2.5.0 and psr/log
-3.0.2; the suites pass on them on PHP 8.5.13 (591 tests, 1478 assertions),
+3.0.0; the suites pass on them on PHP 8.5.14 (645 tests, 1913 assertions),
 against the same six stores.
 
 ## Reproduction
