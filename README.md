@@ -29,6 +29,7 @@ operator means the same on every one of them.
 - [Policies and limits](#policies-and-limits)
 - [Compilers](#compilers)
 - [One meaning](#one-meaning)
+- [Keyset pages](#keyset-pages)
 - [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
@@ -286,13 +287,61 @@ What a store's own setting decides is stated in
 collation of MySQL and PostgreSQL columns, case folding beyond ASCII,
 fields that hold arrays, keyword mappings.
 
+## Keyset pages
+
+An opt-in seek, experimental ([SPEC-001 §4.1](docs/spec/SPEC-001-query-filter.md),
+[ADR-008](docs/adr/ADR-008-cursor-pagination.md)). `SeekQuery` turns a query
+sorted on integer fields, the last of them unique, into a query of the
+same AST: the rows past a boundary, the filter of the request beside
+them, the sorts reversed for a backward page, and one row more than the
+page, the probe that tells whether another page follows. `SeekResult`
+drops the probe and restores the order of the sorts. Every compiler runs
+what `SeekQuery` returns, and the integration suite walks each seek
+forward and backward on the six stores against `ArrayFilter`.
+
+```php
+use KaririCode\QueryFilter\Core\Ast\KeysetPage;
+use KaririCode\QueryFilter\Core\Ast\SeekBoundary;
+use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+use KaririCode\QueryFilter\Core\Pagination\SeekQuery;
+use KaririCode\QueryFilter\Core\Pagination\SeekResult;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+use KaririCode\QueryFilter\Enum\FieldType;
+use KaririCode\QueryFilter\QueryParser;
+
+$policy = new FilterPolicy([
+    new Field('id', FieldType::Integer, sortable: true),
+    new Field('items', FieldType::Integer, sortable: true),
+]);
+$query = (new QueryParser($policy))->parse(['sort' => 'items,id']);
+$orders = [['id' => 1, 'items' => 3], ['id' => 2, 'items' => 1], ['id' => 3, 'items' => 1], ['id' => 4, 'items' => 2]];
+
+// The page after order 2, whose keys (items 1, id 2) the client's cursor held.
+$page = new KeysetPage(2, new SeekBoundary([1, 2]));
+$rows = (new ArrayFilter())->apply((new SeekQuery())->build($query, $page, uniqueKey: 'id', limits: $policy->limits), $orders);
+$result = new SeekResult($page, $rows);
+
+echo implode(',', array_column($result->rows, 'id')), $result->hasMore ? ' and more' : '', "\n";   // 3,4 and more
+```
+
+The application guarantees that the sort keys are never null and that the
+last one is unique and immutable; `SeekQuery` checks the declared name,
+not the database. The cursor itself is not read here: the HTTP layer
+signs it, bounds its life and binds it to the resource, the filter, the
+sort and the scope of the caller, and hands over the keys. No snapshot is
+promised under concurrent writes.
+
 ## Limits
 
 - Filters on typed scalar fields: no full-text search with relevance, no
   joins or relations, no aggregations
   ([ADR-001](docs/adr/ADR-001-one-query-compiled-per-store.md)).
-- Offset paging within a window; no cursor paging
-  ([ADR-002](docs/adr/ADR-002-the-policy-is-an-allow-list.md)).
+- Offset paging within a window
+  ([ADR-002](docs/adr/ADR-002-the-policy-is-an-allow-list.md)), and an
+  opt-in keyset seek on integer sorts ([Keyset pages](#keyset-pages)); the
+  cursor a client holds belongs to the HTTP layer
+  ([ADR-008](docs/adr/ADR-008-cursor-pagination.md)).
 - No regular expressions, no case-sensitive text matches and no
   comparison with null: `exists` tests for absent values
   ([ADR-003](docs/adr/ADR-003-one-meaning-on-every-store.md)).
@@ -306,8 +355,9 @@ fields that hold arrays, keyword mappings.
 |---|---|---|
 | `src` | 2 | `QueryParser`, `Query` |
 | `src/Core/Policy` | 3 | `FilterPolicy`, `Field`, `Limits` |
-| `src/Core/Ast` | 5 | `Node`, `Condition`, `Group`, `Sort`, `Page` |
-| `src/Enum` | 4 | `Operator`, `FieldType`, `Logical`, `Direction` |
+| `src/Core/Ast` | 7 | `Node`, `Condition`, `Group`, `Sort`, `Page`, `KeysetPage`, `SeekBoundary` |
+| `src/Core/Pagination` | 2 | `SeekQuery`, `SeekResult` |
+| `src/Enum` | 5 | `Operator`, `FieldType`, `Logical`, `Direction`, `SeekDirection` |
 | `src/Core/Parser` | 2 | the readers of filters and values (`@internal`) |
 | `src/Core/Compiler` | 7 | `SqlCompiler` with `SqlQuery` and `Sql\Predicates`, `MongoCompiler` with `MongoQuery`, `ElasticsearchCompiler`, `ArrayFilter` |
 | `src/Exception` | 17 | `QueryFilterCode`, the marker `QueryFilterException`, the interfaces `InvalidQueryException` and `PolicyException`, and thirteen final exceptions, one per code |
@@ -366,7 +416,7 @@ API answers `InvalidQueryException` with 400, and `PolicyException` and
 | QF-4309 | `InvalidPage` | `InvalidPageException` | `InvalidQueryException` | Validation | `unknownMember()`, `numberNotCount()`, `sizeNotCount()`, `sizeAboveLimit()`, `beyondWindow()` |
 | QF-4370 | `InvalidPolicy` | `InvalidPolicyException` | `PolicyException` | Configuration | `noFields()`, `notAFieldList()`, `malformedName()`, `operatorsNotOfType()`, `fieldWithoutUse()`, `defaultSortTooLong()`, `defaultSortNotOfPolicy()`, `limitBelowOne()`, `limitsOutOfOrder()` |
 | QF-4371 | `ExtensionMissing` | `ExtensionMissingException` | `PolicyException` | Configuration | `mongodbForDates()` |
-| QF-4372 | `UnsupportedQuery` | `UnsupportedQueryException` | — | Configuration | `foreignNode()`, `groupWithoutNodes()`, `sortsNotAList()`, `pageOutOfRange()` |
+| QF-4372 | `UnsupportedQuery` | `UnsupportedQueryException` | — | Configuration | `foreignNode()`, `groupWithoutNodes()`, `sortsNotAList()`, `pageOutOfRange()`, `invalidSeekBoundary()`, `invalidSeekSize()`, `invalidSeekSorts()`, `seekBeyondLimits()`, `invalidSeekRows()` |
 
 ```php
 use KaririCode\QueryFilter\Core\Policy\Field;
