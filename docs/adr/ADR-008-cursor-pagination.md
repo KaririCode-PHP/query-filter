@@ -28,6 +28,17 @@ No snapshot consistency is promised under concurrent writes. Stable ordering doe
 - Update SPEC-001, exception registry, API inventory and documentation before acceptance.
 - Run the pinned DevKit standard assurance profile and integration matrix; record actual results before merge.
 
+### Acceptance record
+
+Measured on 2026-12-18 with PHP 8.4.28, kcode 1.9.0 and the toolchain of `devkit.lock`; CI repeats every gate at the head of the pull request.
+
+- Offset regression: the unit, integration and conformance suites pass unchanged.
+- Cross-store: `BackendTestCase::theStoreSeeksAsTheReferenceDoes` walks duplicate primary keys, items descending then id ascending, a filter beside the seek and no rows, forward and backward, against ArrayFilter on SQLite, PostgreSQL, MariaDB, MongoDB, Elasticsearch and OpenSearch; pages of two and three end inside runs of equal primary keys.
+- Rejections: `SeekQueryTest` covers a missing tie-breaker, boundary arity, text and null keys, the limits including the probe row, and a page beyond the first.
+- HTTP: kariricode/rest-api ADR-013 and `RequestCursorTest` (KaririCode-PHP/rest-api#5): tampered, expired and cross-scope cursors answer 400, REST_4509, through `RestProblemMiddleware`.
+- Documentation: SPEC-001 §2 and §4.1, the exception registry and "Keyset pages" in the README, the CHANGELOG.
+- DevKit: `kcode assure --profile=standard` passed (style, static analysis, tests, mutation with every seek mutant killed, complexity, performance, dependencies, secrets; the optional security scan needs a declared source); `kcode spec:check` passed, warning that kcode 1.9.0 checks against Specification 4.8.0.
+
 ## Alternatives Considered
 
 Offset-only pagination is compatible but expensive for deep windows. Store-specific opaque tokens alone prevent a portable query model. A new persistence abstraction would duplicate existing compiler responsibilities.
