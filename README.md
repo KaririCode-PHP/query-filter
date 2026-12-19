@@ -355,8 +355,9 @@ promised under concurrent writes.
 |---|---|---|
 | `src` | 2 | `QueryParser`, `Query` |
 | `src/Core/Policy` | 3 | `FilterPolicy`, `Field`, `Limits` |
-| `src/Core/Ast` | 5 | `Node`, `Condition`, `Group`, `Sort`, `Page` |
-| `src/Enum` | 4 | `Operator`, `FieldType`, `Logical`, `Direction` |
+| `src/Core/Ast` | 7 | `Node`, `Condition`, `Group`, `Sort`, `Page`, `KeysetPage`, `SeekBoundary` |
+| `src/Core/Pagination` | 2 | `SeekQuery`, `SeekResult` |
+| `src/Enum` | 5 | `Operator`, `FieldType`, `Logical`, `Direction`, `SeekDirection` |
 | `src/Core/Parser` | 2 | the readers of filters and values (`@internal`) |
 | `src/Core/Compiler` | 7 | `SqlCompiler` with `SqlQuery` and `Sql\Predicates`, `MongoCompiler` with `MongoQuery`, `ElasticsearchCompiler`, `ArrayFilter` |
 | `src/Exception` | 17 | `QueryFilterCode`, the marker `QueryFilterException`, the interfaces `InvalidQueryException` and `PolicyException`, and thirteen final exceptions, one per code |

@@ -1,6 +1,6 @@
 # ADR-008 — Cursor pagination as a bounded seek
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-18
 
 ## Context

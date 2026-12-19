@@ -60,10 +60,11 @@ kariricode-query-filter/
 │   ├── QueryParser.php, Query.php
 │   ├── Core/
 │   │   ├── Policy/       FilterPolicy, Field, Limits
-│   │   ├── Ast/          Node, Condition, Group, Sort, Page
+│   │   ├── Ast/          Node, Condition, Group, Sort, Page, KeysetPage, SeekBoundary
+│   │   ├── Pagination/   SeekQuery, SeekResult
 │   │   ├── Parser/       Filters, Values (@internal)
 │   │   └── Compiler/     SqlCompiler, SqlQuery, Sql/Predicates, MongoCompiler, MongoQuery, ElasticsearchCompiler, ArrayFilter
-│   ├── Enum/             Operator, FieldType, Logical, Direction
+│   ├── Enum/             Operator, FieldType, Logical, Direction, SeekDirection
 │   └── Exception/        QueryFilterCode, QueryFilterException and two exceptions
 ├── tests/
 │   ├── Unit/             the policy, the tree, the parser, each compiler's output, the exceptions

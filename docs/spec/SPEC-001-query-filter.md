@@ -132,10 +132,9 @@ The original offset API is unchanged.
 
 SeekQueryTest checks each rejection; BackendTestCase walks every seek
 forward and backward on the six stores and compares each walk with
-ArrayFilter. Acceptance requires cross-store equivalence, offset
-regression tests and the pinned DevKit assurance profile; ADR-008 records
-the gates and their evidence. Until those gates pass, this section
-describes a candidate feature, not an accepted production capability.
+ArrayFilter. ADR-008 records its acceptance gates (cross-store
+equivalence, offset regression, the HTTP cursor of kariricode/rest-api
+and the pinned DevKit assurance profile) and their evidence.
 
 ## 5. Compilers
 
