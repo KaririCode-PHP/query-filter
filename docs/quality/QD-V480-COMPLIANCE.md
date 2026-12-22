@@ -62,7 +62,7 @@ with offsets and milliseconds, nested `and` and `or`, and paging.
 `composer update --prefer-lowest` resolves kariricode/exception 2.1.7,
 kariricode/contract 2.14.1, kariricode/database 5.0.0, kariricode/nosql
 6.0.0, kariricode/service-client 5.0.0, mongodb/mongodb 2.5.0 and psr/log
-3.0.0; the suites pass on them on PHP 8.5.14 (645 tests, 1913 assertions),
+3.0.0; the suites pass on them on PHP 8.5.14 (693 tests, 2116 assertions),
 against the same six stores.
 
 ## Reproduction
