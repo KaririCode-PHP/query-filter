@@ -6,15 +6,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-22
+
 ### Added
 
-- An opt-in keyset seek, experimental (SPEC-001 §4.1, ADR-008):
-  `KeysetPage`, `SeekBoundary` and `SeekDirection` describe a page after or
-  before a boundary of integer keys; `SeekQuery` turns a query into the
-  rows past the boundary with one probe row, within the limits of the
-  policy, and `SeekResult` drops the probe and restores the order of the
-  sorts. Offset paging is unchanged. The integration suite walks each seek
-  forward and backward on the six stores against `ArrayFilter`.
+- An opt-in keyset seek (SPEC-001 §4.1, ADR-008). `KeysetPage`,
+  `SeekBoundary` and `SeekDirection` describe a page after or before a
+  boundary of integer keys; `SeekQuery` turns a query into the rows past the
+  boundary with one probe row, within the limits of the policy, and
+  `SeekResult` drops the probe and restores the order of the sorts. Offset
+  paging is unchanged. The integration suite walks each seek forward and
+  backward on the six stores against `ArrayFilter`. The five types are
+  `@experimental`: a minor release may change them (§32.3).
 - `UnsupportedQueryException::invalidSeekBoundary()`, `invalidSeekSize()`,
   `invalidSeekSorts()`, `seekBeyondLimits()` and `invalidSeekRows()`, one
   per rule a seek can break.
@@ -132,6 +135,9 @@ design.
 - `Exception\QueryFilterCode` and two exceptions on the family bases of
   kariricode/exception, block 4300–4399 under the prefix QF.
 
+[Unreleased]: https://github.com/KaririCode-PHP/query-filter/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/KaririCode-PHP/query-filter/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/KaririCode-PHP/query-filter/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/KaririCode-PHP/query-filter/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/KaririCode-PHP/query-filter/releases/tag/v1.0.1
 [1.0.0]: https://github.com/KaririCode-PHP/query-filter/releases/tag/v1.0.0

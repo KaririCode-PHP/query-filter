@@ -463,7 +463,10 @@ syntax, the codes of `QueryFilterCode`, the values of the backed enums and
 the meaning of each operator on each store. Message texts, the SQL text
 and the shape of the MongoDB and Elasticsearch documents beyond their
 meaning are not part of it; `Core\Compiler\Sql\Predicates`, `Core\Parser\Filters`
-and `Core\Parser\Values` are `@internal`.
+and `Core\Parser\Values` are `@internal`. The five types of the keyset seek
+(`KeysetPage`, `SeekBoundary`, `SeekQuery`, `SeekResult` and
+`SeekDirection`) are `@experimental`: a minor release may change them, and
+the CHANGELOG then says how to upgrade.
 
 ## Upgrading
 

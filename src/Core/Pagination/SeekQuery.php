@@ -43,7 +43,7 @@ use KaririCode\QueryFilter\Query;
  *
  * References: ADR-008; SPEC-001 §4.1.
  *
- * @api
+ * @experimental
  */
 final readonly class SeekQuery
 {

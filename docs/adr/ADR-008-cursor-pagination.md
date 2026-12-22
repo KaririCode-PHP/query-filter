@@ -19,6 +19,8 @@ Compilers must parameterize boundary values and refuse unsupported strategies ra
 
 No snapshot consistency is promised under concurrent writes. Stable ordering does not prevent omissions when sort keys change. Existing offset limits remain unchanged. Cursor size limits apply before decoding.
 
+The five types of the seek carry `@experimental` (Specification §32.3): 3.x may still change them in a minor release.
+
 ### Acceptance gates
 
 - Existing offset regression suite remains green.
