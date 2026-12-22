@@ -33,11 +33,11 @@ aggregations and sparse fieldsets are out of scope. HTTP cursor tokens are out o
 | `Enum\Operator` | `@api` | eq, ne, gt, gte, lt, lte, in, nin, contains, starts_with, ends_with, exists |
 | `Enum\FieldType` | `@api` | Text, Integer, Number, Boolean, DateTime |
 | `Enum\Logical` | `@api` | and, or |
-| `Core\Ast\KeysetPage` | `@api` | bounded seek page and probe |
-| `Core\Ast\SeekBoundary` | `@api` | integer boundary tuple |
-| `Core\Pagination\SeekQuery` | `@api` | portable seek transformation |
-| `Core\Pagination\SeekResult` | `@api` | trimmed result in presentation order |
-| `Enum\SeekDirection` | `@api` | pure traversal direction |
+| `Core\Ast\KeysetPage` | `@experimental` | bounded seek page and probe |
+| `Core\Ast\SeekBoundary` | `@experimental` | integer boundary tuple |
+| `Core\Pagination\SeekQuery` | `@experimental` | portable seek transformation |
+| `Core\Pagination\SeekResult` | `@experimental` | trimmed result in presentation order |
+| `Enum\SeekDirection` | `@experimental` | pure traversal direction |
 | `Enum\Direction` | `@api` | asc, desc |
 | `Core\Compiler\SqlCompiler` | `@api` | a query applied to a kariricode/database builder, or compiled to SQL |
 | `Core\Compiler\SqlQuery` | `@api` | the SQL fragments and their parameters |

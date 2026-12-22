@@ -22,7 +22,7 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  *
  * References: ADR-008.
  *
- * @api
+ * @experimental
  */
 final readonly class SeekResult
 {

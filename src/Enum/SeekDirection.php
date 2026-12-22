@@ -26,7 +26,7 @@ namespace KaririCode\QueryFilter\Enum;
  *
  * References: ADR-008; SPEC-001 §4.1.
  *
- * @api
+ * @experimental
  */
 enum SeekDirection
 {
