@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/query-filter
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: the CI run of `main` at `818e825e8361bdc5a7aab632024c2fa729214ab0`
-(2026-12-18), [run 50279598479](https://github.com/KaririCode-PHP/query-filter/actions/runs/50279598479), on PHP 8.4.29 with
+measured runs: the CI run of pull request #7 at `d920179f9c55fb3d92894aae2a2a3b08caa8f276`
+(2026-12-22), [run 51066304582](https://github.com/KaririCode-PHP/query-filter/actions/runs/51066304582), on PHP 8.4.29 with
 KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`. The component version is 3.0.0, released from this revision.
+tools locked in `devkit.lock`. The component version is 3.1.0; it is released with that code, and only documentation changed after the run.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -15,17 +15,17 @@ tools locked in `devkit.lock`. The component version is 3.0.0, released from thi
 
 | Check | Command | Budget | Measured | Result |
 |---|---|---|---|---|
-| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 75 files to fix | pass |
+| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 83 files to fix | pass |
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
-| Complexity | `composer complexity` | §13 budgets | 133 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 40 file(s) in 74 ms, 0 finding(s), 0 accepted by the baseline | pass |
-| Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4) | query-filter-parse 25,539,975 (opcache) and 21,140,783 (jit) instructions per steady pass, PHP 8.4.28, with `opcache.file_update_protection=0`; a pass reads 100 query strings against a policy of five fields, each with four conditions in an "or" group, two sorts and a page, and compiles each to PostgreSQL with `SqlCompiler` (local run; ADR-007) | pass |
-| Tests | `composer test` | every suite passes, none skipped in CI; failOn* set | 645 tests, 1913 assertions (unit, integration on six stores, conformance) | pass |
+| Complexity | `composer complexity` | §13 budgets | 147 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 45 file(s) in 80 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4) | query-filter-parse 26,796,759 (opcache) and 22,095,764 (jit) instructions per steady pass, 0.00% and 0.00% of v3.0.0. Both revisions were measured on one build of PHP 8.4.28, on which v3.0.0 itself counts 4.5 to 4.9% above the committed baseline, written on another build (local run; ADR-007) | pass |
+| Tests | `composer test` | every suite passes, none skipped in CI; failOn* set | 693 tests, 2116 assertions (unit, integration on six stores, conformance) | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 98%, mutation code coverage 100%, 12 escaped (equivalent, below) | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
-| Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 6 examples: 4 passed, 0 failed, 2 illustrative not run. | pass |
+| Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 7 examples: 5 passed, 0 failed, 2 illustrative not run. | pass |
 
 PHPStan and Psalm run without a baseline, and the complexity baseline
 (`tools/complexity-baseline.json`) and the `perf:audit` baseline are empty.
@@ -68,7 +68,7 @@ against the same six stores.
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on each pull request
-([run 50279598479](https://github.com/KaririCode-PHP/query-filter/actions/runs/50279598479)), except the instruction counts, which need Valgrind and the
+([run 51066304582](https://github.com/KaririCode-PHP/query-filter/actions/runs/51066304582)), except the instruction counts, which need Valgrind and the
 PHP build of the baseline: `composer perf-cachegrind` repeats them locally
 (ADR-007).
 
