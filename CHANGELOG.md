@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt signed, attested DevKit 1.14.0 and its first-party cognitive
+  complexity check (E-099), retaining the ceiling of 15 and all other
+  locked tool packages. CI verifies the signed release provenance.
+
 ## [3.1.0] — 2026-12-22
 
 ### Added
