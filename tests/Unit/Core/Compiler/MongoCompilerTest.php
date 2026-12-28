@@ -15,6 +15,7 @@ use KaririCode\QueryFilter\Tests\Support\CompilerFixture;
 use MongoDB\BSON\UTCDateTime;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -101,6 +102,7 @@ final class MongoCompilerTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNodeOfAnotherKindIsRefused(): void
     {
         $this->expectExceptionObject(UnsupportedQueryException::foreignNode());

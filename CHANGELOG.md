@@ -8,6 +8,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The tests that expect a refusal are in the PHPUnit group `fail-closed`, and
+  `composer security` runs them.
 - Quote single SQL identifiers directly through the database platform.
   Qualified targets still use one quoted identifier per segment.
 

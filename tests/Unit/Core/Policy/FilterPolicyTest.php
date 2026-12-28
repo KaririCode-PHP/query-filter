@@ -14,6 +14,7 @@ use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use KaririCode\QueryFilter\Exception\UnknownFieldException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aFieldThePolicyDoesNotHaveIsAClientError(): void
     {
         $policy = new FilterPolicy([new Field('status', FieldType::Text)]);

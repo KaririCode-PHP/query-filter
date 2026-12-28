@@ -11,6 +11,7 @@ use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -100,6 +101,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('badNames')]
     public function aNameOrATargetOutOfTheRulesIsRefused(string $name): void
     {

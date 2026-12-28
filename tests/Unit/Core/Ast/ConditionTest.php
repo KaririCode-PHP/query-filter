@@ -14,6 +14,7 @@ use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -72,6 +73,7 @@ final class ConditionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('misfits')]
     public function aValueNotOfTheFieldsTypeIsAClientError(FieldType $type, Operator $operator, mixed $value, string $expected): void
     {
@@ -87,6 +89,7 @@ final class ConditionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anOperatorTheFieldDoesNotTakeIsAClientError(): void
     {
         $field = new Field('status', FieldType::Text, operators: [Operator::Eq]);

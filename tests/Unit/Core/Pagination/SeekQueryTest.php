@@ -21,6 +21,7 @@ use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -72,6 +73,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsInvalidSeekConfigurations(): void
     {
         $id = new Sort(new Field('id', FieldType::Integer, sortable: true));
@@ -127,6 +129,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsBoundaryKeysThatAreNotAListOfIntegers(): void
     {
         foreach (['keys by name' => ['id' => 5], 'a text key' => ['5'], 'a null key' => [null]] as $case => $keys) {
@@ -155,6 +158,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function refusesAnUnauthorizedComparison(): void
     {
         $query = new Query(sorts: [

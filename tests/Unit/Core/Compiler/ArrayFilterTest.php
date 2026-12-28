@@ -15,6 +15,7 @@ use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -129,6 +130,7 @@ final class ArrayFilterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNodeOfAnotherKindIsRefused(): void
     {
         $this->expectExceptionObject(UnsupportedQueryException::foreignNode());

@@ -6,7 +6,8 @@
 composer install     # from composer.lock: kariricode/exception, and the stores' clients for the suites
 kcode init           # install the toolchain pinned in devkit.php into .kcode/
 composer check       # cs-check, phpstan (max), psalm (1), complexity, perf-audit, the suites, mutation
-composer security    # audit of the runtime and the toolchain, secret scan
+composer security    # audit of the runtime and the toolchain, secret scan, the fail-closed suite
+kcode test --group=fail-closed   # only the tests that send hostile input and expect a refusal
 composer sbom        # CycloneDX 1.5 SBOM
 kcode assure --profile=fast   # while working: style, analysis, complexity, loop audit
 ```

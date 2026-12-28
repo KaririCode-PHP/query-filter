@@ -65,7 +65,7 @@ Out of scope, by design:
 
 ## ASVS 5.0 requirement map
 
-The target is level 2; ASVS verifies applications, so each row names what
+The declared level is 2. ASVS verifies applications, so each row names what
 the package does and what stays with the application. The requirement text
 is summarized here; the authoritative wording is in
 [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0), chapters V1,
@@ -75,8 +75,11 @@ V2 and V8.
 |---|---|---|---|---|
 | V1.2.4 database queries use parameters or are otherwise protected from SQL and NoSQL injection | 1 | SQL values as parameters, identifiers from the policy quoted by the platform; MongoDB values never operators; patterns escaped | run what the compilers write as written | `SqlCompilerTest`, `MongoCompilerTest`, `ElasticsearchCompilerTest`, the integration suite |
 | V2.2.1 input is validated against an allow list of values, patterns and ranges | 1 | fields, operators, types and limits are an allow list; anything else is refused | declare the policy | `QueryParserTest`, `FieldTest` |
-| V2.4.1 anti-automation against excessive calls that could exhaust resources | 2 | bounds the cost of one query | limit the rate of calls | `QueryParserTest::theTreeStaysWithinTheDepthAndTheConditionsOfThePolicy`, `aPageOutOfTheLimitsIsAClientError` |
+| V2.4.1 anti-automation against excessive calls that could exhaust resources | 2 | bounds the cost of one query | limit the rate of calls | `QueryParserTest::aFilterThatCostsMoreThanTheLimitsIsRefused`, `aPageOutOfTheLimitsIsAClientError` |
 | V8.2.3 field-level access is restricted to the fields a consumer may use | 2 | a client can filter and sort only by the fields the policy grants | one policy per kind of consumer when they differ | `FilterPolicyTest::aFieldThePolicyDoesNotHaveIsAClientError` |
+
+`kcode test --group=fail-closed` runs the tests that send hostile input or a
+broken policy and expect a refusal.
 
 ## Supply chain
 
@@ -84,7 +87,7 @@ V2 and V8.
   code table, which needs `kariricode/contract`; and `ext-mbstring`.
 - `composer.lock` is committed. `composer security` validates the manifest,
   audits the runtime lock and the toolchain lock (`.kcode/composer.lock`)
-  for advisories, and scans the tree for secrets.
+  for advisories, scans the tree for secrets and runs the fail-closed suite.
 - `composer sbom` writes a CycloneDX document; CI keeps it as a build
   artifact.
 - CI installs kcode with a verified checksum, pins every action by its full
