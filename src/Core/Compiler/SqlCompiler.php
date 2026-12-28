@@ -31,6 +31,8 @@ use KaririCode\QueryFilter\Query;
  * Preconditions: the platform of the connection the SQL runs on
  * (`SqlitePlatform`, `MySqlPlatform`, `PostgreSqlPlatform`); a
  * kariricode/database connection holds it as `$connection->platform`.
+ * The application adds its tenant or ownership scope to the builder with
+ * where() or andWhere(), never orWhere(), which would widen the filter.
  *
  * Thread-safety: immutable.
  *

@@ -34,7 +34,10 @@ use KaririCode\QueryFilter\Query;
  * It serves small collections, and the suites, where it is the
  * reference the other compilers are checked against.
  *
- * Preconditions: rows are arrays.
+ * Preconditions: rows are arrays whose values have the field's PHP type:
+ * int or float for a number (numeric text matches nothing), bool for a
+ * boolean, and for a date a DateTimeInterface or RFC 3339 text with a
+ * time and an offset.
  *
  * Thread-safety: immutable.
  *

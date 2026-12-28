@@ -307,7 +307,9 @@ point their `target` at a keyword subfield (`status.keyword`).
 
 `ArrayFilter::apply()` filters, sorts and pages a list of arrays, as in
 [Usage](#usage). It serves small collections and is the reference the
-integration suite checks every other compiler against.
+integration suite checks every other compiler against. The rows need PHP types:
+a number kept as text, as a CSV gives it, matches no filter on a number field, and
+a date is a `DateTimeInterface` or RFC 3339 text with a time and an offset.
 
 ## One meaning
 
