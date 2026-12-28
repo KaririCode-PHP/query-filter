@@ -89,7 +89,7 @@ final readonly class QueryParser
     /** @return list<Sort> */
     private function sorts(mixed $sort): array
     {
-        $keys = is_string($sort) ? explode(',', $sort) : $sort;
+        $keys = is_string($sort) ? explode(',', $sort, min($this->policy->limits->maxSorts, PHP_INT_MAX - 2) + 2) : $sort;
 
         if (!is_array($keys) || $keys === [] || !array_is_list($keys)) {
             throw InvalidSortException::malformed();

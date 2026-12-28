@@ -108,9 +108,17 @@ final readonly class Predicates
         return match (true) {
             is_bool($value) => ($this->bind)($value, ParameterType::BOOLEAN),
             is_int($value) => ($this->bind)($value, ParameterType::INTEGER),
-            $value instanceof DateTimeImmutable => ($this->bind)($value->format($value->format('v') === '000' ? 'Y-m-d H:i:s' : 'Y-m-d H:i:s.v'), ParameterType::STRING),
+            // With all its digits: PDO writes a float with those of `precision`, 14 in PHP's own php.ini.
+            is_float($value) => ($this->bind)(json_encode($value, JSON_THROW_ON_ERROR), ParameterType::STRING),
+            $value instanceof DateTimeImmutable => ($this->bind)($this->moment($value), ParameterType::STRING),
             default => ($this->bind)($value, ParameterType::STRING),
         };
+    }
+
+    /** For PostgreSQL with the offset: a timestamptz column reads it, a timestamp column ignores it. */
+    private function moment(DateTimeImmutable $value): string
+    {
+        return $value->format('Y-m-d H:i:s' . ($value->format('v') === '000' ? '' : '.v') . ($this->platform instanceof PostgreSqlPlatform ? 'P' : ''));
     }
 
     private static function comparison(Operator $operator): string
@@ -125,10 +133,10 @@ final readonly class Predicates
         };
     }
 
-    /** The LIKE pattern of a text match: lowercase, its wildcards escaped with "!". */
+    /** The LIKE pattern of a text match: lowercase, one letter for each letter as LOWER() writes it, its wildcards escaped with "!". */
     private static function pattern(Operator $operator, string $text): string
     {
-        $escaped = strtr(mb_strtolower($text, 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $escaped = strtr(mb_convert_case($text, MB_CASE_LOWER_SIMPLE, 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']);
 
         return match ($operator) {
             Operator::StartsWith => $escaped . '%',

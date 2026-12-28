@@ -150,16 +150,20 @@ MySqlTest, MongoDbTest, ElasticsearchTest, OpenSearchTest).
 identifier through the platform's `quoteIdentifier()`, segment by segment;
 groups MUST be parenthesised (SqlCompilerTest).
 
-5.1.2. Text matches MUST compare `LOWER(column)` with a lowercase pattern
-whose `!`, `%` and `_` are escaped, with `ESCAPE '!'` (SqlCompilerTest).
+5.1.2. Text matches MUST compare `LOWER(column)` with a pattern whose
+letters are lowered one by one, as `LOWER()` does, and whose `!`, `%` and
+`_` are escaped, with `ESCAPE '!'` (SqlCompilerTest).
 
 5.1.3. A sort MUST put NULL first ascending and last descending: SQLite
 and MySQL do it themselves, PostgreSQL gets `NULLS FIRST` and `NULLS LAST`
 (SqlCompilerTest).
 
 5.1.4. A date MUST travel in UTC as `Y-m-d H:i:s`, with `.v` when it has
-milliseconds; SQLite compares it as text, so a SQLite column MUST hold that
-format (SqliteTest).
+milliseconds, and on PostgreSQL with `+00:00`, which a `timestamptz` column
+reads and a `timestamp` column ignores (PostgreSqlTest); SQLite compares it
+as text, so a SQLite column MUST hold the format without the offset
+(SqliteTest). A `Number` with a fraction MUST travel as text with all its
+digits (SqlCompilerTest).
 
 5.1.5. `apply()` MUST add the filter with `andWhere()`, the sorts with
 `addOrderBy()` and the page with `setMaxResults()` and `setFirstResult()`,
@@ -212,6 +216,8 @@ What a store's own setting decides, stated rather than hidden:
 | Text matches and sorts need exact values | Elasticsearch, OpenSearch | map the field as `keyword`, or point its target at a keyword subfield |
 | `contains` and `ends_with` cannot use an index | every store | give them only to fields that can afford a scan (SECURITY.md) |
 | SQLite compares dates as text | SQLite | store UTC dates as `Y-m-d H:i:s`, with `.v` for milliseconds |
+| A date travels as UTC text without an offset, which a `TIMESTAMP` column reads in the time zone of the session | MySQL, MariaDB | run the connection with its time zone in UTC, or keep UTC dates in `DATETIME` columns |
+| A value that the parser accepts can be outside what the column holds | PostgreSQL | a number past the column's type (`3000000000` on an `INTEGER`) or a date before year 1 in UTC is an error of the database: answer it as the client's; a text ends at its first NUL character |
 
 ## 7. Errors
 

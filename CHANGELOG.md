@@ -6,13 +6,26 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- On SQL, a filter on a number of 15 significant digits or more compared with a
+  rounded value and gave the wrong rows, unless `precision` was set in php.ini.
+  A number with a fraction now travels as text with all its digits, so
+  `SqlQuery::$parameters` holds `'10.5'` instead of `10.5`.
+- On PostgreSQL, a date filter on a `timestamptz` column was off by the offset of
+  the session's time zone. The date now carries `+00:00`; a `timestamp` column
+  ignores it.
+- `contains`, `starts_with` and `ends_with` find a Greek word written in capitals
+  that ends in sigma, on SQL and in `ArrayFilter`.
+- A list or a sort given as one text is split only up to its limit, so a long one
+  is refused without using memory for every part.
+
 ### Changed
 
 - The tests that expect a refusal are in the PHPUnit group `fail-closed`, and
   `composer security` runs them.
-- Quote single SQL identifiers directly through the database platform.
-  Qualified targets still use one quoted identifier per segment.
-
+- `SqlCompiler` quotes a column without a dot in one step. The SQL it writes is
+  the same as in 3.1.0.
 - Adopt signed, attested DevKit 1.14.2 and its first-party cognitive
   complexity check (E-099), retaining the ceiling of 15 and all other
   locked tool packages. CI verifies the signed release provenance.
@@ -21,7 +34,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The README opens with what the library is for, its use cases and its feature
   families, with a table of the compilers (Specification 4.11.0 §17.2, E-101).
-  *Limits* now names what the settings of a store change.
+  *Limits* now names what the settings of a store change, with the time zone of a
+  MySQL connection and values that a column cannot hold.
+- Every public type has an example that runs in its docblock.
+- SECURITY.md says how to join a tenant scope to a filter on each store.
 
 ## [3.1.0] — 2026-12-22
 

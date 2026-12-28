@@ -7,7 +7,12 @@ namespace KaririCode\QueryFilter\Tests\Integration;
 use KaririCode\Database\Core\Connection\DefaultConnection;
 use KaririCode\Database\DsnParser;
 use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+use KaririCode\QueryFilter\Enum\FieldType;
+use KaririCode\QueryFilter\QueryParser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * The scenarios on PostgreSQL, named by QUERY_FILTER_PGSQL_URL
@@ -18,6 +23,23 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SqlCompiler::class)]
 final class PostgreSqlTest extends SqlTestCase
 {
+    #[Test]
+    public function aDateMeansTheSameMomentWhateverTheTimeZoneOfTheSession(): void
+    {
+        $connection = self::open();
+        $connection->executeStatement("SET TIME ZONE 'America/Sao_Paulo'");
+        $connection->executeStatement('CREATE TEMPORARY TABLE qf_moments (id INTEGER, zoned TIMESTAMPTZ(3), plain TIMESTAMP(3))');
+        $connection->executeStatement("INSERT INTO qf_moments VALUES (1, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00'), (2, '2026-01-01T03:00:00Z', '2026-01-01T03:00:00')");
+        $parser = new QueryParser(new FilterPolicy([new Field('zoned', FieldType::DateTime), new Field('plain', FieldType::DateTime)]));
+
+        foreach (['zoned', 'plain'] as $column) {
+            $builder = $connection->createQueryBuilder()->select('id')->from('qf_moments');
+            (new SqlCompiler($connection->platform))->apply($parser->parse(['filter' => [$column => '2026-01-01T00:00:00Z']]), $builder);
+
+            self::assertSame([1], self::ids($builder->executeQuery()->fetchAllAssociative()), $column);
+        }
+    }
+
     #[\Override]
     protected static function open(): DefaultConnection
     {

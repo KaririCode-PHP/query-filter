@@ -273,7 +273,8 @@ foreach ($builder->executeQuery()->fetchAllAssociative() as $row) {
 
 The filter joins the builder's own predicates with `AND`; add a tenant or
 ownership scope with `where()` or `andWhere()`, never `orWhere()`, so the
-client's filter can only narrow it.
+client's filter can only narrow it. The builder writes predicates as they
+stand, so a scope that holds an `OR` goes in parentheses.
 
 ### MongoDB
 
@@ -288,7 +289,9 @@ $orders = $client->find('orders', $mongo->filter, new FindOptions(sort: $mongo->
 ```
 
 `$client` is a kariricode/nosql `MongoDocumentClient`; the filter is a
-plain array, so any MongoDB client runs it.
+plain array, so any MongoDB client runs it. Join a tenant scope to it with `$and`,
+as [SECURITY.md](SECURITY.md#threat-model) shows: merging the two arrays lets a
+filter on the same path replace the scope.
 
 ### Elasticsearch and OpenSearch
 
@@ -308,8 +311,8 @@ point their `target` at a keyword subfield (`status.keyword`).
 `ArrayFilter::apply()` filters, sorts and pages a list of arrays, as in
 [Usage](#usage). It serves small collections and is the reference the
 integration suite checks every other compiler against. The rows need PHP types:
-a number kept as text, as a CSV gives it, matches no filter on a number field, and
-a date is a `DateTimeInterface` or RFC 3339 text with a time and an offset.
+a number kept as text, as a CSV gives it, equals no number, so on a number field only
+`ne`, `nin` and `exists` match it, and a date is a `DateTimeInterface` or RFC 3339 text with a time and an offset.
 
 ## One meaning
 
@@ -321,7 +324,7 @@ a date is a `DateTimeInterface` or RFC 3339 text with a time and an offset.
 | `exists` is the only test for absent or null | `IS [NOT] NULL` | `$ne`/`$eq` null | `exists` |
 | Absent and null sort first ascending, last descending | native; `NULLS FIRST`/`LAST` on PostgreSQL | native | `missing` |
 | Texts compare byte by byte | binary collation | native | `keyword` |
-| Dates are moments in UTC, to the millisecond | `Y-m-d H:i:s[.v]` | `UTCDateTime` | RFC 3339 |
+| Dates are moments in UTC, to the millisecond | `Y-m-d H:i:s[.v]`, with `+00:00` on PostgreSQL | `UTCDateTime` | RFC 3339 |
 
 What a store's own setting decides is stated in
 [SPEC-001 §6](docs/spec/SPEC-001-query-filter.md#6-known-limits): the
@@ -394,6 +397,10 @@ promised under concurrent writes.
   MySQL's default one ignores case and accents. SQLite, OpenSearch and PostgreSQL
   in the C locale match text without case only for A–Z. In MongoDB and
   Elasticsearch a field that holds an array matches when one element does.
+- On MySQL and MariaDB, dates are compared as UTC text: a `TIMESTAMP` column needs a
+  connection whose time zone is UTC. On PostgreSQL, a value that the column cannot hold,
+  such as `filter[id]=3000000000` on an `INTEGER`, fails in the database, not in the
+  parser ([SPEC-001 §6](docs/spec/SPEC-001-query-filter.md#6-known-limits)).
 - `contains` and `ends_with` cannot use an index: allow them only on fields that can
   afford a scan ([SECURITY.md](SECURITY.md)).
 - The package compiles; the application runs the query, through its own
@@ -558,7 +565,7 @@ then:
 composer install    # the runtime and the stores' clients, from composer.lock
 kcode init          # the toolchain pinned in devkit.php, into .kcode/
 composer check      # every gate CI runs, in order
-composer security   # validate, audit of both locks, secret scan
+composer security   # validate, audit of both locks, secret scan, the fail-closed suite
 composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 composer perf-cachegrind   # the query-filter-parse lane against its baseline (Valgrind; ADR-007)
 ```
@@ -574,7 +581,7 @@ composer perf-cachegrind   # the query-filter-parse lane against its baseline (V
 | `test`, `test-unit`, `test-integration`, `test-conformance` | `kcode test` | every suite, or one |
 | `mutation` | `kcode run infection` | MSI and covered MSI of at least 80%, over the unit suite |
 | `check` | the scripts above, in CI order | every gate |
-| `security` | `composer audit` of both locks, `kcode secret:scan` | advisories and secrets |
+| `security` | `composer validate`, `composer audit` of both locks, `kcode secret:scan`, `kcode test --group=fail-closed` | the manifest, advisories, secrets and the refusals |
 | `sbom` | `kcode sbom` | a CycloneDX 1.5 SBOM |
 | `assure` | `kcode assure` | the gates of `check` and the dependency audit, as one decision |
 

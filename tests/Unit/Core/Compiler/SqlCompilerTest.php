@@ -49,10 +49,11 @@ final class SqlCompilerTest extends TestCase
     public function compileWritesTheWhereTheOrderAndThePage(Platform $platform, array $columns, string $orderBy): void
     {
         $sql = (new SqlCompiler($platform))->compile(CompilerFixture::query());
+        $offset = $platform instanceof PostgreSqlPlatform ? '+00:00' : '';
 
         self::assertSame(sprintf(self::WHERE, ...$columns), $sql->where);
         self::assertSame(
-            ['qf1' => 'paid', 'qf2' => 'open', 'qf3' => 'x', 'qf4' => 10.5, 'qf5' => '%50!%!_off!!%', 'qf6' => true, 'qf7' => 'ab%', 'qf8' => '%z', 'qf9' => '2026-05-01 10:00:00.250', 'qf10' => '2026-01-01 00:00:00', 'qf11' => 1, 'qf12' => 2],
+            ['qf1' => 'paid', 'qf2' => 'open', 'qf3' => 'x', 'qf4' => '10.5', 'qf5' => '%50!%!_off!!%', 'qf6' => true, 'qf7' => 'ab%', 'qf8' => '%z', 'qf9' => '2026-05-01 10:00:00.250' . $offset, 'qf10' => '2026-01-01 00:00:00' . $offset, 'qf11' => 1, 'qf12' => 2],
             $sql->parameters,
         );
         self::assertSame(['qf1' => 2, 'qf2' => 2, 'qf3' => 2, 'qf4' => 2, 'qf5' => 2, 'qf6' => 5, 'qf7' => 2, 'qf8' => 2, 'qf9' => 2, 'qf10' => 2, 'qf11' => 1, 'qf12' => 1], $sql->types);
@@ -96,9 +97,11 @@ final class SqlCompilerTest extends TestCase
         yield 'gt' => [['id' => ['gt' => '7']], '"id" > :qf1', 7];
         yield 'lte' => [['id' => ['lte' => '7']], '"id" <= :qf1', 7];
         yield 'a whole date' => [['created_at' => '2026-05-01T10:00:00+02:00'], '"created_at" = :qf1', '2026-05-01 08:00:00'];
+        yield 'a number with all its digits' => [['total' => '1234567890123.45'], '"total" = :qf1', '1234567890123.45'];
         yield 'false' => [['paid' => 'false'], '"paid" = :qf1', false];
         yield 'a text match keeps no wildcard of the client' => [['name' => ['ends_with' => '!%_']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', '%!!!%!_'];
         yield 'a text match lowers beyond ASCII' => [['name' => ['starts_with' => 'ÁGUA']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', 'água%'];
+        yield 'a text match lowers each letter as LOWER() does' => [['name' => ['contains' => 'ΟΔΟΣ']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', '%οδοσ%'];
     }
 
     /** @param array<string, mixed> $filter */
@@ -112,6 +115,14 @@ final class SqlCompilerTest extends TestCase
     }
 
     #[Test]
+    public function aDateForPostgreSqlCarriesItsOffset(): void
+    {
+        $sql = (new SqlCompiler(new PostgreSqlPlatform(new PlatformVersion('postgresql', 16))))->compile(CompilerFixture::parse(['filter' => ['created_at' => ['in' => '2026-05-01T10:00:00+02:00,2026-05-01T10:00:00.250Z']]]));
+
+        self::assertSame(['qf1' => '2026-05-01 08:00:00+00:00', 'qf2' => '2026-05-01 10:00:00.250+00:00'], $sql->parameters);
+    }
+
+    #[Test]
     public function applyAddsTheQueryToABuilderAndKeepsItsOwnPredicates(): void
     {
         $connection = (new ConnectionFactory())->createConnection(new ConnectionParams(driver: 'pdo_sqlite', database: ':memory:'));
@@ -120,7 +131,7 @@ final class SqlCompilerTest extends TestCase
 
         self::assertSame($builder, (new SqlCompiler($connection->platform))->apply($query, $builder));
         self::assertSame('SELECT id FROM orders o WHERE o.tenant_id = :tenant AND ("status" = :dcValue1 OR "total" < :dcValue2) ORDER BY "total" DESC, "id" ASC LIMIT 5 OFFSET 10', $builder->sql());
-        self::assertSame(['tenant' => 7, ':dcValue1' => 'paid', ':dcValue2' => 5.0], $builder->parameters());
+        self::assertSame(['tenant' => 7, ':dcValue1' => 'paid', ':dcValue2' => '5'], $builder->parameters());
         self::assertSame([':dcValue1' => 2, ':dcValue2' => 2], $builder->parameterTypes());
     }
 

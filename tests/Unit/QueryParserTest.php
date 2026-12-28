@@ -346,6 +346,19 @@ final class QueryParserTest extends TestCase
         self::assertRefused(['filter' => ['items' => ['in' => '1,,2']]], QueryFilterCode::InvalidValue, "The value for \"items\" must be {$list}.");
     }
 
+    #[Test]
+    #[TestGroup('fail-closed')]
+    public function aLongTextIsNotSplitPastTheLimitOfAListOrASort(): void
+    {
+        $long = str_repeat('1,', 1_000_000);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        self::assertRefused(['filter' => ['items' => ['in' => $long]]], QueryFilterCode::ListTooLong, 'The list for "items" holds more than 4 values.');
+        self::assertRefused(['sort' => $long], QueryFilterCode::InvalidSort, 'The sort holds more than 3 fields.');
+        self::assertLessThan(8 * 1_048_576, memory_get_peak_usage() - $before);
+    }
+
     // ── Sorts ────────────────────────────────────────────────────────────
 
     #[Test]

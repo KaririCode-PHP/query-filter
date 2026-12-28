@@ -42,17 +42,22 @@ these things:
 | MongoDB operator injection: `filter[status][$ne]=x`, `{"$where": …}` | an operator is one of twelve names, a value is always a value; `$` names are refused (QF_4302) |
 | Regular expression injection and ReDoS | there is no regex operator; text matches quote the text with `preg_quote()` for MongoDB and escape `*`, `?` and `\` for search wildcards |
 | A filter on a field the client must not see: `filter[password_hash][starts_with]=a` | only the fields of the policy can be named; anything else is a 400 (QF_4301) |
-| A query that costs too much: thousands of conditions, deep nesting, huge lists, long texts, deep pages | `Limits` bound each dimension, and the parser checks them while it builds the tree (QF_4304–QF_4309) |
+| A query that costs too much: thousands of conditions, deep nesting, huge lists, long texts, deep pages | `Limits` bound each dimension, and a query beyond one is refused before it reaches a store (QF_4304–QF_4309); the conditions are counted after they are read, so the application bounds the size of a request body |
 | A value a store coerces: `"10"` compared as text on one store and as a number on another | each value is read as its field's type, strictly, or refused (QF_4303) |
 | A filter that returns more on one store than another, such as `ne` matching documents without the field | one meaning for every operator on every store, checked on six stores (ADR-003) |
-| Input in logs through an exception | messages repeat a name only when it is a plain identifier, and never a value (E-047) |
+| Input in logs through an exception | messages name only the fields of the policy; a field, an operator or a value the client sent is never part of one (E-047) |
 
 Out of scope, by design:
 
 - Who may see which rows: the application adds its tenant or ownership
   scope to the statement. With kariricode/database, add it with `where()`
   or `andWhere()`, never `orWhere()`: `apply()` joins the client's filter
-  with `AND`, and a scope joined with `OR` would let the filter widen it.
+  with `AND`, and a scope joined with `OR` would let the filter widen it. A
+  scope that holds an `OR` goes in parentheses, because the builder writes
+  predicates as they stand. With MongoDB, join the two with `$and`
+  (`['$and' => [$scope, $mongo->filter]]`, or the scope alone when the filter
+  is empty); merging the arrays lets a filter on the same path replace the
+  scope. With Elasticsearch, put the scope beside the query in a `bool` filter.
 - How often a client may ask: a rate limiter in front of the endpoint
   (ASVS 5.0 V2.4.1).
 - The cost of a text match on a store: `contains` and `ends_with` are

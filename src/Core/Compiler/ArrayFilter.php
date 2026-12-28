@@ -27,7 +27,7 @@ use KaririCode\QueryFilter\Query;
  * reads nested arrays) with the meaning every compiler shares (ADR-003):
  * a field that is absent or null matches only `exists: false`; numbers
  * compare by value, whatever their PHP type; texts compare byte by byte,
- * and text matches ignore case (`mb_strtolower`); dates compare as
+ * and text matches ignore case (`MB_CASE_LOWER_SIMPLE`); dates compare as
  * moments to the millisecond, from a DateTimeInterface or its RFC 3339
  * text. Absent and null sort as the smallest value, first ascending and
  * last descending; rows that tie keep their order.
@@ -35,9 +35,9 @@ use KaririCode\QueryFilter\Query;
  * reference the other compilers are checked against.
  *
  * Preconditions: rows are arrays whose values have the field's PHP type:
- * int or float for a number (numeric text matches nothing), bool for a
- * boolean, and for a date a DateTimeInterface or RFC 3339 text with a
- * time and an offset.
+ * int or float for a number (numeric text equals no number: only `ne`,
+ * `nin` and `exists` match it), bool for a boolean, and for a date a
+ * DateTimeInterface or RFC 3339 text with a time and an offset.
  *
  * Thread-safety: immutable.
  *
@@ -150,8 +150,8 @@ final readonly class ArrayFilter
             return false;
         }
 
-        $text = mb_strtolower($value, 'UTF-8');
-        $part = mb_strtolower($wanted, 'UTF-8');
+        $text = mb_convert_case($value, MB_CASE_LOWER_SIMPLE, 'UTF-8');
+        $part = mb_convert_case($wanted, MB_CASE_LOWER_SIMPLE, 'UTF-8');
 
         return match ($operator) {
             Operator::StartsWith => str_starts_with($text, $part),

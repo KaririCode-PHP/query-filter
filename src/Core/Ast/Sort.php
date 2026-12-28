@@ -15,8 +15,8 @@ use KaririCode\QueryFilter\Exception\InvalidSortException;
 
 /**
  * A key of the order of the results; a query holds them in priority
- * order. Absent and null values sort as each store does: first or last
- * depends on the store and the direction (SPEC-001 §6).
+ * order. Absent and null values sort as the smallest value on every store:
+ * first ascending, last descending (ADR-003).
  *
  * Preconditions: a sortable field.
  *

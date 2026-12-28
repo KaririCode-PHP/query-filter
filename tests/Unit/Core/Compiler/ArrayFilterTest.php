@@ -63,6 +63,14 @@ final class ArrayFilterTest extends TestCase
     }
 
     #[Test]
+    public function aLastSigmaIsLoweredAsAnyOther(): void
+    {
+        $rows = [['id' => 1, 'label' => 'ΟΔΟΣ'], ['id' => 2, 'label' => 'ΟΔΟΣΗΜΑ'], ['id' => 3, 'label' => 'ΟΔΗΓΟΣ']];
+
+        self::assertSame([1, 2], self::ids((new ArrayFilter())->apply(self::parse(['filter' => ['label' => ['starts_with' => 'ΟΔΟΣ']]]), $rows)));
+    }
+
+    #[Test]
     public function absentAndNullSortFirstAscendingAndLastDescending(): void
     {
         $rows = [['id' => 1, 'items' => 2], ['id' => 2], ['id' => 3, 'items' => null], ['id' => 4, 'items' => 1], ['id' => 5, 'items' => 2]];

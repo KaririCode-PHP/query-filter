@@ -111,6 +111,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anOperatorTheTypeDoesNotTakeIsRefused(): void
     {
         self::assertSame('price', self::assertRefused(static fn(): Field => new Field('price', FieldType::Number, operators: [Operator::Contains]), 'The field "price" lists operators its type takes, each once.')->name);

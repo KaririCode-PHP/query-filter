@@ -61,6 +61,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNameGivenTwiceOrSomethingElseThanAFieldIsRefused(): void
     {
         foreach ([[new Field('status', FieldType::Text), new Field('status', FieldType::Integer)], ['status']] as $fields) {
@@ -75,6 +76,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theDefaultSortUsesSortableFieldsOfThePolicyWithinTheLimit(): void
     {
         $total = new Field('total', FieldType::Number, sortable: true);
