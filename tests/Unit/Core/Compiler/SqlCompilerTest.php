@@ -15,8 +15,12 @@ use KaririCode\QueryFilter\Core\Ast\Node;
 use KaririCode\QueryFilter\Core\Compiler\Sql\Predicates;
 use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
 use KaririCode\QueryFilter\Core\Compiler\SqlQuery;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
+use KaririCode\QueryFilter\QueryParser;
 use KaririCode\QueryFilter\Tests\Support\CompilerFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -61,6 +65,18 @@ final class SqlCompilerTest extends TestCase
         $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(new Query());
 
         self::assertSame(['', [], [], '', 20, 0], [$sql->where, $sql->parameters, $sql->types, $sql->orderBy, $sql->limit, $sql->offset]);
+    }
+
+    #[Test]
+    public function sortingQuotesReservedTargetsByStoredSegment(): void
+    {
+        $parser = new QueryParser(new FilterPolicy([
+            new Field('item.rank', FieldType::Integer, target: 'order', sortable: true),
+            new Field('label', FieldType::Text, target: 'catalog.group', sortable: true),
+        ]));
+        $compiler = new SqlCompiler(new MySqlPlatform(new PlatformVersion('mysql', 8)));
+
+        self::assertSame('`order` ASC, `catalog`.`group` DESC', $compiler->compile($parser->parse(['sort' => 'item.rank,-label']))->orderBy);
     }
 
     #[Test]

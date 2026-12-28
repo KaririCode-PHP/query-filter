@@ -80,7 +80,13 @@ final readonly class Predicates
     /** The column of a field, quoted segment by segment. */
     public function column(Field $field): string
     {
-        return implode('.', array_map($this->platform->quoteIdentifier(...), explode('.', $field->storedAs())));
+        $name = $field->storedAs();
+
+        if (!str_contains($name, '.')) {
+            return $this->platform->quoteIdentifier($name);
+        }
+
+        return implode('.', array_map($this->platform->quoteIdentifier(...), explode('.', $name)));
     }
 
     private function condition(Condition $condition): string

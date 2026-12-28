@@ -8,6 +8,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Quote single SQL identifiers directly through the database platform.
+  Qualified targets still use one quoted identifier per segment.
+
 - Adopt signed, attested DevKit 1.14.2 and its first-party cognitive
   complexity check (E-099), retaining the ceiling of 15 and all other
   locked tool packages. CI verifies the signed release provenance.
