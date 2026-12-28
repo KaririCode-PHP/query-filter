@@ -30,7 +30,24 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['id' => ['in' => $oneHundredAndOneIds]]]);   // ListTooLongException QF_4306
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Core\Policy\Limits;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\ListTooLongException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('id', FieldType::Integer)], new Limits(maxListSize: 3));
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['id' => ['in' => '1,2,3,4']]]);
+ * } catch (ListTooLongException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'id' && $refused->limit === 3);
+ * ```
  *
  * References: OWASP ASVS 5.0 V15.2.2; ADR-002; KaririCode Specification
  * 4.8.1 §8.4; ADR-005, ADR-006.

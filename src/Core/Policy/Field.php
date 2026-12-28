@@ -31,7 +31,22 @@ use KaririCode\QueryFilter\Exception\PolicyException;
  *
  * Example:
  *
- *     new Field('status', FieldType::Text, operators: [Operator::Eq, Operator::In], target: 'o.status', sortable: true);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Operator;
+ *
+ * $status = new Field(
+ *     'status',
+ *     FieldType::Text,
+ *     operators: [Operator::Eq, Operator::In],
+ *     target: 'o.status',
+ *     sortable: true,
+ * );
+ *
+ * assert($status->storedAs() === 'o.status');
+ * assert($status->takes(Operator::In) && !$status->takes(Operator::Contains));
+ * ```
  *
  * References: ADR-002; OWASP ASVS 5.0 V1.2.4; SPEC-001 §2.
  *

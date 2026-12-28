@@ -34,7 +34,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     new FilterPolicy([]);   // InvalidPolicyException QF_4370
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Exception\InvalidPolicyException;
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ *
+ * try {
+ *     new FilterPolicy([]);
+ * } catch (InvalidPolicyException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->errorCode === QueryFilterCode::InvalidPolicy);
+ * ```
  *
  * References: ADR-002; SPEC-001 §2; KaririCode Specification 4.8.1 §8.4;
  * ADR-005, ADR-006.

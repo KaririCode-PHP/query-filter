@@ -31,7 +31,23 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['password' => 'x']]);   // UnknownFieldException QF_4301
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\UnknownFieldException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['password' => 'x']]);
+ * } catch (UnknownFieldException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'password');
+ * ```
  *
  * References: ADR-002 (the policy is an allow-list); KaririCode
  * Specification 4.8.1 §8.4; ADR-005, ADR-006.

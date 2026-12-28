@@ -29,7 +29,24 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['name' => str_repeat('a', 257)]]);   // TextTooLongException QF_4307
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Core\Policy\Limits;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\TextTooLongException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('name', FieldType::Text)], new Limits(maxTextLength: 8));
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['name' => 'Ana Souza Lima']]);
+ * } catch (TextTooLongException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'name' && $refused->limit === 8);
+ * ```
  *
  * References: OWASP ASVS 5.0 V15.2.2; ADR-002; KaririCode Specification
  * 4.8.1 §8.4; ADR-005, ADR-006.

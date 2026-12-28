@@ -31,7 +31,23 @@ use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
  *
  * Example:
  *
- *     new Condition($total, Operator::Gte, 100.0);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Condition;
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Operator;
+ * use KaririCode\QueryFilter\Query;
+ *
+ * $total = new Field('total', FieldType::Number);
+ * $large = new Condition($total, Operator::Gte, 100.0);
+ *
+ * $orders = [['id' => 1, 'total' => 40.0], ['id' => 2, 'total' => 250.0]];
+ * $found = (new ArrayFilter())->apply(new Query(filter: $large), $orders);
+ *
+ * assert($large->values === [100.0]);
+ * assert(array_column($found, 'id') === [2]);
+ * ```
  *
  * References: ADR-003; SPEC-001 §3.
  *

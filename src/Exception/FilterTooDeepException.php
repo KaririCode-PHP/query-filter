@@ -29,7 +29,25 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['or' => [['and' => [['or' => [['status' => 'paid']]]]]]]]);   // the default 2: FilterTooDeepException QF_4305
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\FilterTooDeepException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse([
+ *         'filter' => ['or' => [['and' => [['or' => [['status' => 'paid']]]]]]],
+ *     ]);
+ * } catch (FilterTooDeepException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->limit === 2);
+ * ```
  *
  * References: OWASP ASVS 5.0 V15.2.2; ADR-002; KaririCode Specification
  * 4.8.1 §8.4; ADR-005, ADR-006.

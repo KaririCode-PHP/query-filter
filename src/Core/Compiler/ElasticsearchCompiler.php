@@ -39,7 +39,21 @@ use KaririCode\QueryFilter\Query;
  *
  * Example:
  *
- *     $result = $search->search('orders', (new ElasticsearchCompiler())->compile($query));
+ * ```php
+ * use KaririCode\QueryFilter\Core\Compiler\ElasticsearchCompiler;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, target: 'status.keyword')]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid']]);
+ *
+ * $body = (new ElasticsearchCompiler())->compile($query);   // the body of a _search request
+ *
+ * assert($body['query'] === ['bool' => ['filter' => [['term' => ['status.keyword' => 'paid']]]]]);
+ * assert($body['from'] === 0 && $body['size'] === 20);
+ * ```
  *
  * References: ADR-003; Elasticsearch Query DSL: "Term-level queries",
  * "Boolean query", "Wildcard query"; OWASP ASVS 5.0 V1.2.4.

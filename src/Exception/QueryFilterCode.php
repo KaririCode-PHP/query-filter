@@ -27,7 +27,12 @@ use Override;
  *
  * Example:
  *
- *     $error->errorCode === QueryFilterCode::UnknownField; // QF_4301
+ * ```php
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ *
+ * assert(QueryFilterCode::from(4301) === QueryFilterCode::UnknownField);
+ * assert(QueryFilterCode::prefix() === 'QF');
+ * ```
  *
  * References: ADR-005; kariricode/exception, CODE-BLOCKS.md.
  *

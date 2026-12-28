@@ -16,7 +16,17 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  * Preconditions: a non-empty list of integer keys.
  * Thread-safety: immutable.
  * Side effects: none.
- * Example: new SeekBoundary([42]);
+ *
+ * Example:
+ *
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\SeekBoundary;
+ *
+ * // the sort keys of the last order shown: its date as a number, then its id
+ * $boundary = new SeekBoundary([1767225600, 42]);
+ *
+ * assert($boundary->keys === [1767225600, 42]);
+ * ```
  *
  * References: ADR-008.
  *

@@ -33,7 +33,24 @@ use KaririCode\QueryFilter\Enum\Logical;
  *
  * Example:
  *
- *     $parser->parse(['filter' => 'status:paid']);   // MalformedFilterException QF_4300
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\MalformedFilterException;
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => 'status:paid']);
+ * } catch (MalformedFilterException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->errorCode === QueryFilterCode::InvalidInput);
+ * ```
  *
  * References: JSON:API 1.1, "Filtering"; ADR-002; SPEC-001 §3; KaririCode
  * Specification 4.8.1 §8.4; ADR-005, ADR-006.

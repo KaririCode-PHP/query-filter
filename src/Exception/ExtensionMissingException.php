@@ -30,7 +30,16 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     (new MongoCompiler())->compile($queryWithADate);   // without ext-mongodb: ExtensionMissingException QF_4371
+ * ```php
+ * use KaririCode\QueryFilter\Exception\ExtensionMissingException;
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ *
+ * // MongoCompiler throws this for a date filter when ext-mongodb is not loaded
+ * $failure = ExtensionMissingException::mongodbForDates();
+ *
+ * assert($failure->errorCode === QueryFilterCode::ExtensionMissing);
+ * assert(str_contains($failure->getMessage(), 'mongodb'));
+ * ```
  *
  * References: ADR-004 (compilers and their dependencies); KaririCode
  * Specification 4.8.1 §8.4; ADR-005, ADR-006.

@@ -17,7 +17,19 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  * Preconditions: positive size with room for one extra row.
  * Thread-safety: immutable.
  * Side effects: none.
- * Example: new KeysetPage(20);
+ *
+ * Example:
+ *
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\KeysetPage;
+ * use KaririCode\QueryFilter\Core\Ast\SeekBoundary;
+ * use KaririCode\QueryFilter\Enum\SeekDirection;
+ *
+ * $page = new KeysetPage(size: 20, boundary: new SeekBoundary([42]));
+ *
+ * assert($page->direction === SeekDirection::Forward);
+ * assert($page->probeSize() === 21);   // one more row tells whether there is a next page
+ * ```
  *
  * References: ADR-008.
  *

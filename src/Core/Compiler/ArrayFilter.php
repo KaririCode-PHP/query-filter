@@ -42,7 +42,27 @@ use KaririCode\QueryFilter\Query;
  *
  * Example:
  *
- *     $page = (new ArrayFilter())->apply($query, $orders);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([
+ *     new Field('status', FieldType::Text),
+ *     new Field('total', FieldType::Number, sortable: true),
+ * ]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid'], 'sort' => '-total']);
+ *
+ * $orders = [
+ *     ['id' => 1, 'status' => 'paid', 'total' => 40],
+ *     ['id' => 2, 'status' => 'open', 'total' => 90],
+ *     ['id' => 3, 'status' => 'paid', 'total' => 250.5],
+ * ];
+ *
+ * assert(array_column((new ArrayFilter())->apply($query, $orders), 'id') === [3, 1]);
+ * ```
  *
  * References: ADR-003; SPEC-001 §5.4.
  *

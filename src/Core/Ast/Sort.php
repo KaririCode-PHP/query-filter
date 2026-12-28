@@ -26,7 +26,21 @@ use KaririCode\QueryFilter\Exception\InvalidSortException;
  *
  * Example:
  *
- *     new Sort($createdAt, Direction::Desc);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Sort;
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Enum\Direction;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Query;
+ *
+ * $id = new Field('id', FieldType::Integer, sortable: true);
+ * $newest = new Sort($id, Direction::Desc);
+ *
+ * $found = (new ArrayFilter())->apply(new Query(sorts: [$newest]), [['id' => 7], ['id' => 9]]);
+ *
+ * assert(array_column($found, 'id') === [9, 7]);
+ * ```
  *
  * References: JSON:API 1.1, "Sorting"; SPEC-001 §4.
  *

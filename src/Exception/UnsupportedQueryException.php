@@ -32,7 +32,20 @@ use KaririCode\QueryFilter\Enum\Logical;
  *
  * Example:
  *
- *     new Query(sorts: ['-created_at']);   // UnsupportedQueryException QF_4372
+ * ```php
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ * use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
+ * use KaririCode\QueryFilter\Query;
+ *
+ * try {
+ *     new Query(sorts: ['-created_at']);   // sorts are Sort objects, not the text of a request
+ * } catch (UnsupportedQueryException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->errorCode === QueryFilterCode::UnsupportedQuery);
+ * ```
  *
  * References: ADR-001; SPEC-001 §3; KaririCode Specification 4.8.1 §8.4;
  * ADR-005, ADR-006.

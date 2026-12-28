@@ -39,9 +39,29 @@ use KaririCode\QueryFilter\Query;
  *
  * Example:
  *
- *     $builder = $connection->createQueryBuilder()->select('*')->from('orders', 'o');
- *     (new SqlCompiler($connection->platform))->apply($query, $builder);
- *     $rows = $builder->executeQuery()->fetchAllAssociative();
+ * ```php
+ * use KaririCode\Database\Core\Connection\ConnectionFactory;
+ * use KaririCode\Database\ValueObject\ConnectionParams;
+ * use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $connection = (new ConnectionFactory())->createConnection(
+ *     new ConnectionParams(driver: 'pdo_sqlite', database: ':memory:'),
+ * );
+ * $connection->executeStatement('CREATE TABLE orders (id INTEGER, status TEXT)');
+ * $connection->executeStatement("INSERT INTO orders VALUES (1, 'open'), (2, 'paid')");
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text)]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid']]);
+ *
+ * $builder = $connection->createQueryBuilder()->select('id')->from('orders');
+ * (new SqlCompiler($connection->platform))->apply($query, $builder);
+ *
+ * assert(array_column($builder->executeQuery()->fetchAllAssociative(), 'id') === [2]);
+ * ```
  *
  * References: ADR-003; ADR-004; kariricode/database, QueryBuilder and
  * Platform; OWASP ASVS 5.0 V1.2.4.

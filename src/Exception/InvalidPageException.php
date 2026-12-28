@@ -32,7 +32,23 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['page' => ['number' => '0']]);   // InvalidPageException QF_4309
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\InvalidPageException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['page' => ['size' => '500']]);
+ * } catch (InvalidPageException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->limit === 100);
+ * ```
  *
  * References: JSON:API 1.1, "Pagination"; OWASP ASVS 5.0 V15.2.2; ADR-002;
  * SPEC-001 §4; KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.

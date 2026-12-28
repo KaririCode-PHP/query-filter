@@ -39,7 +39,26 @@ use KaririCode\QueryFilter\Query;
  *
  * Example:
  *
- *     (new SeekQuery())->build(query: $query, page: $page, uniqueKey: 'id', limits: $limits);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\KeysetPage;
+ * use KaririCode\QueryFilter\Core\Ast\SeekBoundary;
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Pagination\SeekQuery;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('id', FieldType::Integer, sortable: true)]);
+ * $query = (new QueryParser($policy))->parse(['sort' => 'id']);
+ * $page = new KeysetPage(size: 2, boundary: new SeekBoundary([2]));
+ *
+ * $seek = (new SeekQuery())->build($query, $page, uniqueKey: 'id', limits: $policy->limits);
+ * $rows = (new ArrayFilter())->apply($seek, [['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]]);
+ *
+ * assert(array_column($rows, 'id') === [3, 4]);
+ * assert($seek->page->size === 3);
+ * ```
  *
  * References: ADR-008; SPEC-001 §4.1.
  *

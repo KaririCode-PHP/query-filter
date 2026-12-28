@@ -25,7 +25,15 @@ namespace KaririCode\QueryFilter\Enum;
  *
  * Example:
  *
- *     Operator::from('gte')->ordersValues(); // true
+ * ```php
+ * use KaririCode\QueryFilter\Enum\Operator;
+ *
+ * $operator = Operator::from('gte');   // filter[total][gte]=100
+ *
+ * assert($operator->ordersValues() && !$operator->takesList());
+ * assert(Operator::In->takesList());
+ * assert(Operator::Contains->matchesText());
+ * ```
  *
  * References: ADR-003; SPEC-001 §3.
  *

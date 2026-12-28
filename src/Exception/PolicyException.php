@@ -27,7 +27,21 @@ namespace KaririCode\QueryFilter\Exception;
  *
  * Example:
  *
- *     try { $policy = new FilterPolicy($fields); } catch (PolicyException $e) { exit(78); }
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Limits;
+ * use KaririCode\QueryFilter\Exception\InvalidPolicyException;
+ * use KaririCode\QueryFilter\Exception\PolicyException;
+ *
+ * try {
+ *     new Limits(defaultPageSize: 200, maxPageSize: 100);
+ * } catch (PolicyException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * // the application's mistake: answer 500 and fix the setup
+ * assert(isset($refused));
+ * assert($refused instanceof InvalidPolicyException);
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
  *

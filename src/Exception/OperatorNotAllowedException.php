@@ -31,7 +31,23 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['status' => ['like' => 'p%']]]);   // OperatorNotAllowedException QF_4302
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\OperatorNotAllowedException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['status' => ['like' => 'p%']]]);
+ * } catch (OperatorNotAllowedException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'status' && $refused->operator === 'like');
+ * ```
  *
  * References: ADR-002; SPEC-001 §3; KaririCode Specification 4.8.1 §8.4;
  * ADR-005, ADR-006.

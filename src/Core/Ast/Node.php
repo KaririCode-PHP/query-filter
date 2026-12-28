@@ -20,7 +20,27 @@ namespace KaririCode\QueryFilter\Core\Ast;
  *
  * Example:
  *
- *     $node instanceof Group ? $node->children : [$node];
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Condition;
+ * use KaririCode\QueryFilter\Core\Ast\Group;
+ * use KaririCode\QueryFilter\Core\Ast\Node;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Logical;
+ * use KaririCode\QueryFilter\Enum\Operator;
+ *
+ * $status = new Field('status', FieldType::Text);
+ * $count = static function (Node $node) use (&$count): int {
+ *     return $node instanceof Group ? array_sum(array_map($count, $node->children)) : 1;
+ * };
+ *
+ * $filter = new Group(Logical::Or, [
+ *     new Condition($status, Operator::Eq, 'paid'),
+ *     new Condition($status, Operator::Eq, 'refunded'),
+ * ]);
+ *
+ * assert($count($filter) === 2);
+ * ```
  *
  * References: ADR-003; SPEC-001 §3.
  *
