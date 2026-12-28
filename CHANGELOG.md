@@ -15,6 +15,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   complexity check (E-099), retaining the ceiling of 15 and all other
   locked tool packages. CI verifies the signed release provenance.
 
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families, with a table of the compilers (Specification 4.11.0 §17.2, E-101).
+  *Limits* now names what the settings of a store change.
+
 ## [3.1.0] — 2026-12-22
 
 ### Added

@@ -8,20 +8,25 @@
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
 [![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
-Filtering, sorting and paging for REST APIs: an allow-list policy reads `filter`, `sort` and `page`, and compiles them to SQL, MongoDB and Elasticsearch with one meaning.
+Filtering, sorting and paging for REST APIs: one allow-list policy for SQL, MongoDB, Elasticsearch and arrays.
 
-A collection endpoint lets the client narrow, order and page what it gets:
+A list endpoint lets the client narrow, order and page what it gets:
 `GET /orders?filter[status][in]=paid,refunded&filter[total][gte]=100&sort=-total&page[size]=20`.
-This package reads those parameters against a policy that names every
-field a client may use, with its type, its operators and the limits of a
-query, and refuses everything else with a coded error. The result compiles
-to parameterised SQL for kariricode/database, to a MongoDB filter, to an
-Elasticsearch or OpenSearch body, or applies to rows in memory, and each
-operator means the same on every one of them.
+Reading those parameters by hand means one parser per endpoint, and one forgotten
+check exposes a column or lets a request scan the whole table. With this library
+you declare the fields a client may use, and everything else is refused with a
+coded error. Build with it the list endpoints of an API, the filters of an admin
+screen, a product search by exact attributes, or an export that takes the same
+parameters as the screen.
+
+It works in any PHP 8.4 project, without a framework. It reads plain arrays and
+writes the query; your application runs it, on SQL, MongoDB, Elasticsearch or
+OpenSearch, or on rows in memory with no service at all.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -46,44 +51,68 @@ operator means the same on every one of them.
 
 ## Overview
 
-- **An allow-list policy.** A `FilterPolicy` names each field a client may
-  filter or sort by, with its type, the operators it takes and where it is
-  stored, and `Limits` bound the conditions, the nesting, the lists, the
-  texts, the sorts and the pages. A name the policy does not hold is a
-  coded 400, never ignored
-  ([ADR-002](docs/adr/ADR-002-the-policy-is-an-allow-list.md)).
-- **Strict values.** A query string holds only text: `QueryParser` reads
-  each value as its field's type (integer, number, boolean, RFC 3339 date
-  to the millisecond) and refuses one that does not read, instead of
-  leaving a store to coerce it
-  ([ADR-002](docs/adr/ADR-002-the-policy-is-an-allow-list.md)).
-- **One query, four compilers.** The request becomes a `Query`, a tree of
-  conditions with sorts and a page, which `SqlCompiler`, `MongoCompiler`,
-  `ElasticsearchCompiler` and `ArrayFilter` compile for their store
-  ([ADR-001](docs/adr/ADR-001-one-query-compiled-per-store.md)).
-- **One meaning on every store.** `ne` never matches null, text matches
-  ignore case, texts compare byte by byte, absent values sort first, dates
-  compare to the millisecond, wherever the query runs. CI runs 48 scenarios
-  on SQLite, PostgreSQL, MariaDB, MongoDB, Elasticsearch and OpenSearch
-  ([ADR-003](docs/adr/ADR-003-one-meaning-on-every-store.md)).
-- **No injection by construction.** SQL values are parameters and
-  identifiers come from the policy, quoted by the platform; `LIKE`
-  wildcards, regular expressions and search wildcards are escaped; a value
-  never becomes a MongoDB operator ([SECURITY.md](SECURITY.md)).
-- **No dependency you do not use.** The runtime needs kariricode/exception
-  alone; kariricode/database, ext-mongodb and kariricode/nosql are
-  suggestions for the compilers that write for them
-  ([ADR-004](docs/adr/ADR-004-compilers-and-their-dependencies.md)).
-- **One code per mistake.** Every exception carries a code of the QF block,
-  4300–4399, on a family base of kariricode/exception
-  ([ADR-005](docs/adr/ADR-005-exceptions-and-the-qf-code-block.md)).
+A policy lists the fields of a resource: type, operators, where each one is stored
+and whether it sorts. The parser reads the request against it and returns a
+`Query`, a small tree that knows no store. A compiler then writes that query for
+the store you have, so the public parameters stay the same if the data moves.
+
+| You want to | Use | See |
+|---|---|---|
+| let clients filter, sort and page a list endpoint | a policy and the parser | [Usage](#usage) |
+| add the request to a SQL query you already build | the SQL compiler, on a `kariricode/database` builder or as fragments | [SQL](#sql-through-kariricodedatabase) |
+| filter documents or a search index with the same parameters | the MongoDB and the Elasticsearch compilers | [MongoDB](#mongodb), [Elasticsearch and OpenSearch](#elasticsearch-and-opensearch) |
+| filter a configuration list or a cached response | the in-memory filter | [In memory](#in-memory) |
+| keep one request from costing too much | limits on conditions, lists, texts and pages | [Policies and limits](#policies-and-limits) |
+| page deep, without offsets | the keyset seek (experimental) | [Keyset pages](#keyset-pages) |
+| tell the client what is wrong with the request | one code per mistake, answered with 400 | [Errors](#errors) |
+
+**Boundaries.** The package never opens a connection and never decides who may
+see a row: the application adds its tenant or ownership condition and runs the
+query. Encoding and signing a cursor belongs to the HTTP layer, as
+[`kariricode/rest-api`](https://github.com/KaririCode-PHP/rest-api) does. For
+full-text search with relevance, write the search with
+[`kariricode/nosql`](https://github.com/KaririCode-PHP/nosql).
+
+## Features
+
+- **Allow-list policy.** Each field has a public name, a stored name, a type and
+  its operators; it can filter, sort or both. A name the policy does not hold is
+  refused, never ignored. [Policies and limits](#policies-and-limits)
+- **Request syntax.** Twelve operators (equality, comparison, lists, text matches and
+  existence), nested `and` and `or` groups, several sort keys and numbered pages,
+  in brackets as PHP parses them or in decoded JSON of the same shape. [The request](#the-request)
+- **Typed values.** Text, integer, number, boolean and RFC 3339 date. A value that
+  does not read as its field's type is refused, instead of left to the store to
+  coerce. [The request](#the-request)
+- **Bounded cost.** Limits on conditions, nesting, list and text sizes, sort keys, page
+  size and how far a client can page, with defaults you can change.
+  [Policies and limits](#policies-and-limits)
+- **Keyset seek** (experimental). Pages after or before a boundary of integer sort keys,
+  and whether another page follows. [Keyset pages](#keyset-pages)
+- **Values never become syntax.** SQL values travel as parameters, columns come from the
+  policy, text patterns are escaped, and a value never becomes a MongoDB
+  operator. [Security](#security)
+- **Coded errors.** What the client did wrong is told apart from what the application
+  set up wrong, and a message repeats nothing the client sent. [Errors](#errors)
+
+| Compiler | Writes | Needs | What to know |
+|---|---|---|---|
+| SQL | conditions, order and page on a `QueryBuilder`, or fragments with their parameters, for SQLite, MySQL, MariaDB and PostgreSQL | `kariricode/database` | equality and the order of texts follow the column's collation |
+| MongoDB | filter, sort, skip and limit as plain arrays | ext-mongodb, only for dates | keep the fields you filter scalar |
+| Elasticsearch and OpenSearch | a `_search` body in filter context, without scores | nothing | texts must be `keyword` fields |
+| In memory | the rows kept, sorted and paged | nothing | for small collections: every row is already loaded |
+
+An operator has the same meaning in the four, and the integration suite compares six
+stores with the in-memory filter; [One meaning](#one-meaning) has the rules, and
+[Limits](#limits) what a store's own settings change. The compilers are
+explained in [Compilers](#compilers).
 
 ## Requirements
 
 PHP ^8.4 with ext-mbstring, and `kariricode/exception` ^2.1.7 (the family
 bases and the QF block of codes, which 2.1.7 registers). For the compilers:
 `kariricode/database` ^5.0 for `SqlCompiler`; ext-mongodb for dates in
-`MongoCompiler`; `kariricode/nosql` ^5.0 to run MongoDB filters and search
+`MongoCompiler`; `kariricode/nosql` ^6.0 to run MongoDB filters and search
 bodies, or any client of those stores.
 
 ## Installation
@@ -96,9 +125,16 @@ composer require kariricode/query-filter
 
 A policy for an orders endpoint, a request read against it, and the
 result applied to rows in memory. The same `Query` compiles for SQL,
-MongoDB or Elasticsearch ([Compilers](#compilers)).
+MongoDB or Elasticsearch ([Compilers](#compilers)). The file needs no
+service; it prints `3 300` and `1 120.5`.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
 use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
 use KaririCode\QueryFilter\Core\Policy\Field;
 use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
@@ -128,7 +164,10 @@ $orders = [
     ['id' => 4, 'status' => 'paid', 'total' => 99.99, 'customer' => 'Dora Lins', 'created_at' => '2026-02-14T23:59:59Z'],
 ];
 
-foreach ((new ArrayFilter())->apply($query, $orders) as $order) {
+$found = (new ArrayFilter())->apply($query, $orders);
+assert(array_column($found, 'id') === [3, 1]);
+
+foreach ($found as $order) {
     echo $order['id'], ' ', $order['total'], "\n";   // 3 300, then 1 120.5
 }
 ```
@@ -345,6 +384,16 @@ promised under concurrent writes.
 - No regular expressions, no case-sensitive text matches and no
   comparison with null: `exists` tests for absent values
   ([ADR-003](docs/adr/ADR-003-one-meaning-on-every-store.md)).
+- The total of matches is not computed: `compile()` returns the condition and its
+  parameters, for a `COUNT` of your own ([SQL](#sql-through-kariricodedatabase)).
+- One meaning holds as far as the store's settings allow
+  ([SPEC-001 §6](docs/spec/SPEC-001-query-filter.md#6-known-limits)). On MySQL
+  and PostgreSQL, equality and the order of texts follow the column's collation, and
+  MySQL's default one ignores case and accents. SQLite, OpenSearch and PostgreSQL
+  in the C locale match text without case only for A–Z. In MongoDB and
+  Elasticsearch a field that holds an array matches when one element does.
+- `contains` and `ends_with` cannot use an index: allow them only on fields that can
+  afford a scan ([SECURITY.md](SECURITY.md)).
 - The package compiles; the application runs the query, through its own
   connection and scope
   ([ADR-004](docs/adr/ADR-004-compilers-and-their-dependencies.md)).
@@ -361,7 +410,7 @@ promised under concurrent writes.
 | `src/Core/Parser` | 2 | the readers of filters and values (`@internal`) |
 | `src/Core/Compiler` | 7 | `SqlCompiler` with `SqlQuery` and `Sql\Predicates`, `MongoCompiler` with `MongoQuery`, `ElasticsearchCompiler`, `ArrayFilter` |
 | `src/Exception` | 17 | `QueryFilterCode`, the marker `QueryFilterException`, the interfaces `InvalidQueryException` and `PolicyException`, and thirteen final exceptions, one per code |
-| `tests` | 28 | Unit, Integration (six stores), Conformance, Support |
+| `tests` | 36 | Unit, Integration (six stores), Conformance, Support |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
 results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
@@ -438,10 +487,7 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
-ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record,
-measured on the CI run of the revision, is
-[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -502,8 +548,9 @@ their values, and 4372 is new.
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; `require-dev` holds only
-the stores' clients the suites run against. Install kcode 1.14.2 once, on
-PHP 8.4, then:
+the stores' clients the suites run against. Install once, on PHP 8.4, the
+release that [ci.yml](.github/workflows/ci.yml) pins by version and SHA-256,
+then:
 
 ```bash
 composer install    # the runtime and the stores' clients, from composer.lock
@@ -544,7 +591,7 @@ documentation, its links and their anchors.
 ## Documentation
 
 - [SPEC-001: kariricode/query-filter 3.0.0](docs/spec/SPEC-001-query-filter.md)
-- [Architecture decision records](docs/adr) (7)
+- [Architecture decision records](docs/adr) (8)
 - [QD-V480-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\QueryFilter — Documentation](docs/README.md)

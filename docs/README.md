@@ -1,6 +1,6 @@
 # KaririCode\QueryFilter — Documentation
 
-Where each decision about `kariricode/query-filter` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
+Where each decision about `kariricode/query-filter` is written down, and how to verify it. The package follows KaririCode Specification 4.8.1 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
 
 ## Architecture
 
@@ -65,11 +65,11 @@ kariricode-query-filter/
 │   │   ├── Parser/       Filters, Values (@internal)
 │   │   └── Compiler/     SqlCompiler, SqlQuery, Sql/Predicates, MongoCompiler, MongoQuery, ElasticsearchCompiler, ArrayFilter
 │   ├── Enum/             Operator, FieldType, Logical, Direction, SeekDirection
-│   └── Exception/        QueryFilterCode, QueryFilterException and two exceptions
+│   └── Exception/        QueryFilterCode, QueryFilterException, two interfaces and one final class per code
 ├── tests/
 │   ├── Unit/             the policy, the tree, the parser, each compiler's output, the exceptions
 │   ├── Integration/      the scenarios of Orders on SQLite, PostgreSQL, MariaDB, MongoDB, Elasticsearch, OpenSearch
-│   ├── Conformance/      Specification 4.6.0 rules over src/, the code block registry
+│   ├── Conformance/      Specification rules over src/, the code block registry
 │   └── Support/          the orders fixture with its scenarios, the compilers' shared query
 └── docs/                 ADRs, SPEC-001, the quality record
 ```
