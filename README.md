@@ -502,7 +502,7 @@ their values, and 4372 is new.
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; `require-dev` holds only
-the stores' clients the suites run against. Install kcode 1.14.0 once, on
+the stores' clients the suites run against. Install kcode 1.14.2 once, on
 PHP 8.4, then:
 
 ```bash
