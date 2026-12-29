@@ -109,6 +109,11 @@ final readonly class Predicates
      */
     private function textMatch(string $column, Operator $operator, string $text): string
     {
+        // In ASCII, simple and full lowercase agree and neither alternate spelling can occur.
+        if (mb_check_encoding($text, 'ASCII')) {
+            return 'LOWER(' . $column . ') LIKE ' . $this->bound(self::pattern($operator, strtolower($text))) . " ESCAPE '!'";
+        }
+
         $lowered = mb_strtolower($text, 'UTF-8');
         $spellings = array_unique([$lowered, mb_convert_case($text, MB_CASE_LOWER_SIMPLE, 'UTF-8'), strtr($lowered, ['ς' => 'σ', "i\u{307}" => 'i'])]);
         $matches = implode(' OR ', array_map(fn(string $spelling): string => 'LOWER(' . $column . ') LIKE ' . $this->bound(self::pattern($operator, $spelling)) . " ESCAPE '!'", $spellings));
