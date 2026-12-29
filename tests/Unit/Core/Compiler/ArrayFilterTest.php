@@ -63,11 +63,13 @@ final class ArrayFilterTest extends TestCase
     }
 
     #[Test]
-    public function aLastSigmaIsLoweredAsAnyOther(): void
+    public function aLastSigmaAndAnIWithADotAreFoundInEverySpelling(): void
     {
-        $rows = [['id' => 1, 'label' => 'ΟΔΟΣ'], ['id' => 2, 'label' => 'ΟΔΟΣΗΜΑ'], ['id' => 3, 'label' => 'ΟΔΗΓΟΣ']];
+        $rows = [['id' => 1, 'label' => 'ΟΔΟΣ'], ['id' => 2, 'label' => 'Οδος Ερμου'], ['id' => 3, 'label' => 'ΟΔΟΣΗΜΑ'], ['id' => 4, 'label' => 'ΟΔΗΓΟΣ'], ['id' => 5, 'label' => 'İzmir'], ['id' => 6, 'label' => 'izmir']];
 
-        self::assertSame([1, 2], self::ids((new ArrayFilter())->apply(self::parse(['filter' => ['label' => ['starts_with' => 'ΟΔΟΣ']]]), $rows)));
+        foreach (['ΟΔΟΣ' => [1, 2, 3], 'οδος' => [1, 2, 3], 'İZMİR' => [5, 6], 'izmir' => [5, 6]] as $text => $expected) {
+            self::assertSame($expected, self::ids((new ArrayFilter())->apply(self::parse(['filter' => ['label' => ['starts_with' => $text]]]), $rows)), $text);
+        }
     }
 
     #[Test]

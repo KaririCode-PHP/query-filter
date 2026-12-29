@@ -60,8 +60,8 @@ namespace KaririCode\QueryFilter\Core\Compiler;
 final readonly class SqlQuery
 {
     /**
-     * @param array<string, string|int|float|bool> $parameters by placeholder name, without the colon
-     * @param array<string, int>                   $types      kariricode/database ParameterType values, by the same names
+     * @param array<string, string|int|float|bool> $parameters by placeholder name, without the colon; a float and a date are text
+     * @param array<string, int>                   $types      kariricode/database ParameterType values, by the same names: bind each parameter with its type
      */
     public function __construct(
         public string $where,

@@ -101,7 +101,7 @@ final class SqlCompilerTest extends TestCase
         yield 'false' => [['paid' => 'false'], '"paid" = :qf1', false];
         yield 'a text match keeps no wildcard of the client' => [['name' => ['ends_with' => '!%_']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', '%!!!%!_'];
         yield 'a text match lowers beyond ASCII' => [['name' => ['starts_with' => 'ÁGUA']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', 'água%'];
-        yield 'a text match lowers each letter as LOWER() does' => [['name' => ['contains' => 'ΟΔΟΣ']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', '%οδοσ%'];
+        yield 'a sigma inside a word has one small letter' => [['name' => ['contains' => 'ΟΔΟΣΗΜΑ']], 'LOWER("c"."full_name") LIKE :qf1 ESCAPE \'!\'', '%οδοσημα%'];
     }
 
     /** @param array<string, mixed> $filter */
@@ -112,6 +112,42 @@ final class SqlCompilerTest extends TestCase
         $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(CompilerFixture::parse(['filter' => $filter]));
 
         self::assertSame([$where, ['qf1' => $parameter]], [$sql->where, $sql->parameters]);
+    }
+
+    /** @return iterable<string, array{string, array<string, string>}> */
+    public static function lettersWithTwoSmallForms(): iterable
+    {
+        yield 'a last sigma in capitals' => ['50% ΟΔΟΣ', ['qf1' => '%50!% οδος%', 'qf2' => '%50!% οδοσ%']];
+        yield 'a last sigma as it is written' => ['Οδος Ερμου', ['qf1' => '%οδος ερμου%', 'qf2' => '%οδοσ ερμου%']];
+        yield 'one word in capitals and one not' => ['ΠΑΠΑΣ Γιωργος', ['qf1' => '%παπας γιωργος%', 'qf2' => '%παπασ γιωργος%', 'qf3' => '%παπασ γιωργοσ%']];
+        yield 'an I with a dot' => ['İzmir', ['qf1' => "%i\u{307}zmir%", 'qf2' => '%izmir%']];
+    }
+
+    /** @param array<string, string> $patterns */
+    #[Test]
+    #[DataProvider('lettersWithTwoSmallForms')]
+    public function aLetterThatDatabasesLowerInTwoWaysIsComparedInEachSpelling(string $text, array $patterns): void
+    {
+        $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(CompilerFixture::parse(['filter' => ['name' => ['contains' => $text]]]));
+        $matches = array_map(static fn(string $name): string => 'LOWER("c"."full_name") LIKE :' . $name . ' ESCAPE \'!\'', array_keys($patterns));
+
+        self::assertSame(['(' . implode(' OR ', $matches) . ')', $patterns], [$sql->where, $sql->parameters]);
+    }
+
+    #[Test]
+    public function aNumberKeepsItsShortestTextWhateverPhpIniSays(): void
+    {
+        $settings = ['precision' => ini_set('precision', '5'), 'serialize_precision' => ini_set('serialize_precision', '17')];
+
+        try {
+            $sql = (new SqlCompiler(new SqlitePlatform(new PlatformVersion('sqlite', 3))))->compile(CompilerFixture::parse(['filter' => ['total' => ['in' => '19.99,1234567890123.45,1e25']]]));
+        } finally {
+            foreach ($settings as $name => $value) {
+                ini_set($name, (string) $value);
+            }
+        }
+
+        self::assertSame(['qf1' => '19.99', 'qf2' => '1234567890123.45', 'qf3' => '1.0E+25'], $sql->parameters);
     }
 
     #[Test]

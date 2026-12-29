@@ -26,8 +26,8 @@ use KaririCode\QueryFilter\Query;
  * letter case through `LOWER()`, `exists` is `IS NOT NULL` or `IS NULL`.
  * NULL sorts as the smallest value. A date travels in UTC as
  * `Y-m-d H:i:s`, with `.v` when it has milliseconds, which is how SQLite
- * compares dates kept as text; on PostgreSQL `+00:00` follows. A number
- * with a fraction travels as text with all its digits.
+ * compares dates kept as text; on PostgreSQL `+00:00` follows. A float
+ * travels as text with all its digits.
  *
  * Preconditions: the platform of the connection the SQL runs on
  * (`SqlitePlatform`, `MySqlPlatform`, `PostgreSqlPlatform`); a

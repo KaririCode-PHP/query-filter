@@ -27,7 +27,7 @@ use KaririCode\QueryFilter\Query;
  * reads nested arrays) with the meaning every compiler shares (ADR-003):
  * a field that is absent or null matches only `exists: false`; numbers
  * compare by value, whatever their PHP type; texts compare byte by byte,
- * and text matches ignore case (`MB_CASE_LOWER_SIMPLE`); dates compare as
+ * and text matches ignore case (`mb_strtolower`); dates compare as
  * moments to the millisecond, from a DateTimeInterface or its RFC 3339
  * text. Absent and null sort as the smallest value, first ascending and
  * last descending; rows that tie keep their order.
@@ -150,14 +150,20 @@ final readonly class ArrayFilter
             return false;
         }
 
-        $text = mb_convert_case($value, MB_CASE_LOWER_SIMPLE, 'UTF-8');
-        $part = mb_convert_case($wanted, MB_CASE_LOWER_SIMPLE, 'UTF-8');
+        $text = self::lowered($value);
+        $part = self::lowered($wanted);
 
         return match ($operator) {
             Operator::StartsWith => str_starts_with($text, $part),
             Operator::EndsWith => str_ends_with($text, $part),
             default => str_contains($text, $part),
         };
+    }
+
+    /** Lowercase, with one small letter for each capital: `σ` for a last `Σ` too, and `i` for `İ`. */
+    private static function lowered(string $text): string
+    {
+        return strtr(mb_strtolower($text, 'UTF-8'), ['ς' => 'σ', "i\u{307}" => 'i']);
     }
 
     /**
