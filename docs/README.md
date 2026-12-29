@@ -1,6 +1,6 @@
 # KaririCode\QueryFilter — Documentation
 
-Where each decision about `kariricode/query-filter` is written down, and how to verify it. The package follows KaririCode Specification 4.8.1 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
+Where each decision about `kariricode/query-filter` is written down, and how to verify it. The package follows KaririCode Specification 4.11.0 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
 
 ## Architecture
 
@@ -38,6 +38,7 @@ Where each decision about `kariricode/query-filter` is written down, and how to 
 | [ADR-007](adr/ADR-007-the-parse-lane.md) | How the instructions of reading and compiling a query are kept |
 | [ADR-008](adr/ADR-008-cursor-pagination.md) | How a keyset seek pages past a boundary, and what the HTTP layer owns of the cursor |
 | [SPEC-001](spec/SPEC-001-query-filter.md) | Normative behaviour: the types, the request, the compilers and the known limits |
+| [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Gate results of 3.2.0 against Specification 4.11.0 |
 | [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
 | [SECURITY](../SECURITY.md) | How to report a vulnerability; the threat model and the ASVS map |

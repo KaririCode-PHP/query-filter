@@ -1,8 +1,8 @@
-# SPEC-001 — kariricode/query-filter 3.0.0
+# SPEC-001 — kariricode/query-filter 3.2.0
 
 **Status:** Accepted
 **Date:** 2026-12-18 (first written 2026-12-16)
-**Specification:** KaririCode Specification 4.8.1, ARFA 1.3 level 1
+**Specification:** KaririCode Specification 4.11.0, ARFA 1.3 level 1
 
 The normative behaviour of the package. "MUST" and "MUST NOT" are used as in
 RFC 2119; each rule names the test class that checks it.

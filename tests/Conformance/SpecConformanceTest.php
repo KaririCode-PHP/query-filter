@@ -536,13 +536,13 @@ final class SpecConformanceTest extends TestCase
     {
         $composer = self::composer();
 
-        self::assertSame(['php' => '^8.4', 'ext-mbstring' => '*', 'kariricode/exception' => '^2.1.7'], self::at($composer, 'require'), 'Spec §31: the families and the QF block of kariricode/exception 2.1.7 (ADR-005)');
+        self::assertSame(['php' => '^8.4', 'ext-mbstring' => '*', 'kariricode/exception' => '^3.0'], self::at($composer, 'require'), 'Spec §31: the families and the QF block of kariricode/exception (ADR-005)');
         // The stores the integration suite runs against, never a QA tool:
         // the toolchain comes from devkit.php.
-        self::assertSame(['kariricode/database' => '^5.0', 'kariricode/nosql' => '^6.0', 'mongodb/mongodb' => '^2.5'], self::at($composer, 'require-dev'));
+        self::assertSame(['kariricode/database' => '^5.2', 'kariricode/nosql' => '^6.1', 'mongodb/mongodb' => '^2.5'], self::at($composer, 'require-dev'));
         self::assertSame(['ext-mongodb', 'kariricode/database', 'kariricode/nosql'], array_keys((array) self::at($composer, 'suggest')));
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.8.1', 'error-code-range' => 'QF 4300–4399'],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.11.0', 'error-code-range' => 'QF 4300–4399'],
             self::at($composer, 'extra', 'kariricode'),
             '§29.3 G4 and E-044',
         );

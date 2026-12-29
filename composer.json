@@ -33,17 +33,17 @@
     "require": {
         "php": "^8.4",
         "ext-mbstring": "*",
-        "kariricode/exception": "^2.1.7"
+        "kariricode/exception": "^3.0"
     },
     "require-dev": {
-        "kariricode/database": "^5.0",
-        "kariricode/nosql": "^6.0",
+        "kariricode/database": "^5.2",
+        "kariricode/nosql": "^6.1",
         "mongodb/mongodb": "^2.5"
     },
     "suggest": {
         "ext-mongodb": "Dates in the filters of MongoCompiler (2.5 or later)",
         "kariricode/database": "The Platform and QueryBuilder of SqlCompiler (^5.0)",
-        "kariricode/nosql": "MongoDocumentClient and RestSearchClient, which run what MongoCompiler and ElasticsearchCompiler write (^6.0)"
+        "kariricode/nosql": "MongoDocumentClient and RestSearchClient, which run what MongoCompiler and ElasticsearchCompiler write (^6.1)"
     },
     "autoload": {
         "psr-4": {
@@ -71,7 +71,7 @@
                 "version": "5.0",
                 "level": 2
             },
-            "spec": "4.8.1",
+            "spec": "4.11.0",
             "error-code-range": "QF 4300–4399"
         },
         "branch-alias": {
