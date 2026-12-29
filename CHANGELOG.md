@@ -8,17 +8,33 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [3.2.0] — 2026-12-29
 
+`composer update kariricode/query-filter` alone can leave 3.1.0 in place and
+report no error, because this version needs `kariricode/exception` 3.0. Update
+the packages together: `composer update "kariricode/*"`. If 3.1.0 is still there,
+`composer why kariricode/exception` names what requires 2.x.
+
 ### Fixed
 
 - On SQL, a filter on a number of 15 significant digits or more compared with a
   rounded value and gave the wrong rows, unless `precision` was set in php.ini.
-  A number with a fraction now travels as text with all its digits, so
-  `SqlQuery::$parameters` holds `'10.5'` instead of `10.5`.
+  A float now travels as text with all its digits. **What to check:**
+  `SqlQuery::$parameters` holds `'10.5'` instead of `10.5`, and `'5'` instead of
+  `5.0`, so a test that compares them has to expect the text. Bind each parameter
+  with its type in `$types`, a string for these values as before. Code that goes
+  by the PHP type of the value now binds a text: on SQLite a text never equals a
+  number in an expression or in a column without a declared type. A float that your
+  own code computes, such as `0.1 + 0.2`, no longer equals a `DECIMAL` of 0.30:
+  round it first.
 - On PostgreSQL, a date filter on a `timestamptz` column was off by the offset of
   the session's time zone. The date now carries `+00:00`; a `timestamp` column
-  ignores it.
-- `contains`, `starts_with` and `ends_with` find a Greek word written in capitals
-  that ends in sigma, on SQL and in `ArrayFilter`.
+  ignores it. **What to check:** a text column that keeps dates does not ignore
+  it: `eq` finds nothing there any more, and a range is wrong for a row at its
+  bound. Give such a column a date type.
+- On PostgreSQL, MySQL and MariaDB, and in `ArrayFilter`, `contains`, `starts_with`
+  and `ends_with` find a Greek word that ends in sigma whether the text and the row
+  write it in capitals (`ΟΔΟΣ`) or not (`οδος`), and a word with `İ`. For a text
+  with such a letter the SQL holds two or three `LIKE` joined by `OR`, each with its
+  own parameter.
 - A list or a sort given as one text is split only up to its limit, so a long one
   is refused without using memory for every part.
 
@@ -34,8 +50,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `composer update "kariricode/*"` updates everything together.
 - The tests that expect a refusal are in the PHPUnit group `fail-closed`, and
   `composer security` runs them.
-- `SqlCompiler` quotes a column without a dot in one step. The SQL it writes is
-  the same as in 3.1.0.
+- `SqlCompiler` quotes a column without a dot in one step, with the same result.
 - The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
   record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 - For the development of this package only: CI runs the gates with KaririCode DevKit 1.15.0, pinned by

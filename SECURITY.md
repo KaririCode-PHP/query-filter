@@ -71,8 +71,8 @@ Out of scope, by design:
   scope to the statement. With kariricode/database, add it with `where()`
   or `andWhere()`, never `orWhere()`: `apply()` joins the client's filter
   with `AND`, and a scope joined with `OR` would let the filter widen it. A
-  scope that holds an `OR` goes in parentheses, because the builder writes
-  predicates as they stand. With MongoDB, join the two with `$and`
+  scope that holds an `OR` goes in parentheses: the builder adds them itself
+  only since kariricode/database 5.2. With MongoDB, join the two with `$and`
   (`['$and' => [$scope, $mongo->filter]]`, or the scope alone when the filter
   is empty); merging the arrays lets a filter on the same path replace the
   scope. With Elasticsearch, put the scope beside the query in a `bool` filter.

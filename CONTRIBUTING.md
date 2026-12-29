@@ -26,7 +26,7 @@ The unit and conformance suites need no service. The integration suite runs on S
 | `QUERY_FILTER_ELASTICSEARCH_URL` | Elasticsearch | `http://127.0.0.1:9200` |
 | `QUERY_FILTER_OPENSEARCH_URL` | OpenSearch | `http://127.0.0.1:9201` |
 
-The suites create their own table, collection or index (`qf_orders`, `kc_query_filter_it`, `kc-query-filter-it-…`) and drop it at the end; point them only at throwaway servers. CI starts all six, as `.github/workflows/ci.yml` shows.
+The suites create their own table, collection or index (`qf_orders`, `qf_numbers`, `kc_query_filter_it`, `kc-query-filter-it-…`) and drop it at the end; point them only at throwaway servers. CI starts all six, as `.github/workflows/ci.yml` shows.
 
 ## Code rules (KaririCode Specification 4.11.0)
 

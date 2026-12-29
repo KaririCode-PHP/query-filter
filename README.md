@@ -244,7 +244,8 @@ pages of 20 and at most 100, within the first 10,000 results.
 `apply()` adds the query to a `QueryBuilder`: the filter with `andWhere()`,
 every value as a named parameter, every column quoted by the connection's
 platform. `compile()` returns the fragments and their parameters for SQL
-of the application's own.
+of the application's own. Bind each parameter with its type in `$types`: a float
+and a date are text in `$parameters`.
 
 ```php
 use KaririCode\Database\Core\Connection\ConnectionFactory;
@@ -273,8 +274,8 @@ foreach ($builder->executeQuery()->fetchAllAssociative() as $row) {
 
 The filter joins the builder's own predicates with `AND`; add a tenant or
 ownership scope with `where()` or `andWhere()`, never `orWhere()`, so the
-client's filter can only narrow it. The builder writes predicates as they
-stand, so a scope that holds an `OR` goes in parentheses.
+client's filter can only narrow it. Put a scope that holds an `OR` in
+parentheses: the builder adds them itself only since `kariricode/database` 5.2.
 
 ### MongoDB
 
@@ -398,9 +399,12 @@ promised under concurrent writes.
   in the C locale match text without case only for A–Z. In MongoDB and
   Elasticsearch a field that holds an array matches when one element does.
 - On MySQL and MariaDB, dates are compared as UTC text: a `TIMESTAMP` column needs a
-  connection whose time zone is UTC. On PostgreSQL, a value that the column cannot hold,
-  such as `filter[id]=3000000000` on an `INTEGER`, fails in the database, not in the
+  connection whose time zone is UTC. On PostgreSQL, keep dates in a column of a date
+  type, not in a text one. A value that the column cannot hold there, such as
+  `filter[id]=3000000000` on an `INTEGER`, fails in the database, not in the
   parser ([SPEC-001 §6](docs/spec/SPEC-001-query-filter.md#6-known-limits)).
+- A `Number` is a PHP float, exact to 15 significant digits. Keep a larger exact amount
+  in an `Integer` field, for example in cents.
 - `contains` and `ends_with` cannot use an index: allow them only on fields that can
   afford a scan ([SECURITY.md](SECURITY.md)).
 - The package compiles; the application runs the query, through its own
@@ -525,6 +529,18 @@ the CHANGELOG then says how to upgrade.
 
 ## Upgrading
 
+### From 3.1
+
+- Update the KaririCode packages together, `composer update "kariricode/*"`: 3.2.0
+  needs `kariricode/exception` 3.0, and an update of this package alone can stay at
+  3.1.0 without an error.
+- If your code uses the parameters of `SqlCompiler`, in a driver of its own or in a
+  test, expect a float as text: `'10.5'`, not `10.5`.
+- On PostgreSQL, look for text columns that keep dates: give them a date type, because
+  a date parameter now ends in `+00:00`.
+
+The [changelog](CHANGELOG.md) has the details.
+
 ### From 2.x
 
 3.0.0 gives each failure its own final class (ADR-006). The codes keep
@@ -594,8 +610,8 @@ an environment variable names: `QUERY_FILTER_PGSQL_URL`,
 a variable, that store's suite is skipped. CI sets all of them.
 `kcode spec:check` checks `composer.json` and the root configs against the
 Specification, `kcode docs:examples:run` runs the PHP examples of this
-README, and `kcode docs:verify`, `docs:lint` and `docs:references` check the
-documentation, its links and their anchors.
+README, and `kcode docs:verify` and `docs:lint` check the documentation and its
+links.
 
 ## Documentation
 

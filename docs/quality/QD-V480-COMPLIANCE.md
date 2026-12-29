@@ -88,21 +88,3 @@ Open, not scored (E-006):
 | Item | Owner |
 |---|---|
 | Signed tag for the release (§32.2) | author |
-
-## Dependency verification on 2026-12-28
-
-PHP 8.4.28 and DevKit 1.14.2. The project lock retains Exception 2.x.
-Composer could not resolve Exception 3.0.0 with Contract 2.17.3. NoSQL 6.0.0–6.0.1 requires Exception ^2.1.4. The locked installation succeeded with mongodb/mongodb 2.6.0 and ext-mongodb 2.5.10.
-
-### SQL compilation benchmark
-
-PHP 8.4.28, Valgrind 3.24.0, DevKit 1.14.2, locked dependencies and the unchanged query-filter-parse workload. The 1% tolerance and instruction baseline are unchanged.
-
-| Mode | Main e4ed618 | Direct identifier quoting | Change from baseline |
-| --- | ---: | ---: | ---: |
-| OPcache | 25,803,823 | 24,516,487 | -4.01% |
-| Tracing JIT | 21,178,802 | 19,710,901 | -6.76% |
-
-Run `kcode --no-docker perf:cachegrind` on each checkout. The counts measure instructions per pass, not elapsed time.
-
-This check does not establish release admission or change the declared conformance level.
