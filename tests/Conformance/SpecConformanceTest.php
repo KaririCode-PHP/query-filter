@@ -20,7 +20,7 @@ use ReflectionType;
 use ReflectionUnionType;
 
 /**
- * KaririCode Specification 4.6.0 and ARFA 1.3 conformance of src/
+ * KaririCode Specification 4.12.0 and ARFA 1.3 conformance of src/
  * (§29.2): every rule runs over every type, so conformance is measured
  * rather than asserted in prose. The accepted deviations are listed here,
  * each with its decision record, and the rules fail when the list and the
