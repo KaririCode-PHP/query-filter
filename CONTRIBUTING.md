@@ -28,7 +28,7 @@ The unit and conformance suites need no service. The integration suite runs on S
 
 The suites create their own table, collection or index (`qf_orders`, `qf_numbers`, `kc_query_filter_it`, `kc-query-filter-it-…`) and drop it at the end; point them only at throwaway servers. CI starts all six, as `.github/workflows/ci.yml` shows.
 
-## Code rules (KaririCode Specification 4.11.0)
+## Code rules (KaririCode Specification 4.12.0)
 
 - **Files.** `declare(strict_types=1)`, one type per file, PSR-4, PER Coding Style.
 - **Type docblocks.** Each states the domain role, its preconditions, thread-safety and side effects, a usage example and references (§17), and one tier of §32.3. The conformance suite checks the markers.

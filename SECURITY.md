@@ -117,5 +117,5 @@ broken policy and expect a refusal.
   commit SHA and every service image by digest, checks the archives of
   MongoDB, Elasticsearch and OpenSearch against their published checksums,
   and runs the dependency review on pull requests.
-- Release tags are created and signed by the maintainer (Specification 4.11.0
+- Release tags are created and signed by the maintainer (Specification 4.12.0
   §32.2).

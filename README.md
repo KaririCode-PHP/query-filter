@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
+[![Spec](https://img.shields.io/badge/Spec-4.12.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.12.0)
 
 Filtering, sorting and paging for REST APIs: one allow-list policy for SQL, MongoDB, Elasticsearch and arrays.
 
@@ -426,7 +426,7 @@ promised under concurrent writes.
 | `tests` | 36 | Unit, Integration (six stores), Conformance, Support |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V4110](docs/quality/QD-V4110-COMPLIANCE.md). Working on the
+results: [QD-V4120](docs/quality/QD-V4120-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -500,11 +500,11 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.12.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.11.0 |
+| KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | QF 4300–4399 |
@@ -517,7 +517,7 @@ The ASVS 5.0 requirements the package touches, with the tests behind them:
 The 37 `@api` types are covered: within 3.x, a release does not remove or
 rename a type, a public method, a public property, a constant or an enum
 case, and does not change a signature in a way that breaks a caller
-(KaririCode Specification 4.11.0 §32.3). The promise also covers the request
+(KaririCode Specification 4.12.0 §32.3). The promise also covers the request
 syntax, the codes of `QueryFilterCode`, the values of the backed enums and
 the meaning of each operator on each store. Message texts, the SQL text
 and the shape of the MongoDB and Elasticsearch documents beyond their
@@ -617,7 +617,7 @@ links.
 
 - [SPEC-001: kariricode/query-filter 3.2.0](docs/spec/SPEC-001-query-filter.md)
 - [Architecture decision records](docs/adr) (8)
-- [QD-V4110-COMPLIANCE: kariricode/query-filter 3.2.0](docs/quality/QD-V4110-COMPLIANCE.md)
+- [QD-V4120-COMPLIANCE: kariricode/query-filter 3.2.0](docs/quality/QD-V4120-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/query-filter](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\QueryFilter — Documentation](docs/README.md)
@@ -647,4 +647,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
+[MIT](LICENSE) © Walmir Silva / KaririCode Framework

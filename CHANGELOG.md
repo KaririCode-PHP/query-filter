@@ -6,7 +6,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [3.2.0] — 2026-12-29
+## [3.2.0] — 2026-12-30
 
 `composer update kariricode/query-filter` alone can leave 3.1.0 in place and
 report no error, because this version needs `kariricode/exception` 3.0. Update
@@ -51,15 +51,15 @@ the packages together: `composer update "kariricode/*"`. If 3.1.0 is still there
 - The tests that expect a refusal are in the PHPUnit group `fail-closed`, and
   `composer security` runs them.
 - `SqlCompiler` quotes a column without a dot in one step, with the same result.
-- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
-  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+- The package declares KaririCode Specification 4.12.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 - For the development of this package only: CI runs the gates with KaririCode DevKit 1.15.0, pinned by
   version and SHA-256, and checks the signature and the provenance of that release.
 
 ### Documentation
 
 - The README opens with what the library is for, its use cases and its feature
-  families, with a table of the compilers (Specification 4.11.0 §17.2, E-101).
+  families, with a table of the compilers (Specification 4.12.0 §17.2).
   *Limits* now names what the settings of a store change, with the time zone of a
   MySQL connection and values that a column cannot hold.
 - Every public type has an example that runs in its docblock.

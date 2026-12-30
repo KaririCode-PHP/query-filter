@@ -71,7 +71,7 @@
                 "version": "5.0",
                 "level": 2
             },
-            "spec": "4.11.0",
+            "spec": "4.12.0",
             "error-code-range": "QF 4300–4399"
         },
         "branch-alias": {
