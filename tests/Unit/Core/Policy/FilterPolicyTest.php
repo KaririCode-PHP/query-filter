@@ -53,6 +53,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aPolicyHoldsAtLeastOneField(): void
     {
         $this->expectExceptionObject(InvalidPolicyException::noFields());

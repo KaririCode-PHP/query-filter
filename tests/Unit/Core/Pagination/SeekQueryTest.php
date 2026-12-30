@@ -50,6 +50,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsAnEmptyBoundary(): void
     {
         $this->expectException(UnsupportedQueryException::class);
@@ -57,6 +58,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsProbeOverflow(): void
     {
         $this->expectException(UnsupportedQueryException::class);
@@ -121,6 +123,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsAPageWithoutRows(): void
     {
         $this->expectException(UnsupportedQueryException::class);
@@ -144,6 +147,7 @@ final class SeekQueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function rejectsRowsBeyondTheProbe(): void
     {
         foreach (['one row too many' => [['id' => 1], ['id' => 2], ['id' => 3]], 'rows by key' => ['first' => ['id' => 1]]] as $case => $rows) {

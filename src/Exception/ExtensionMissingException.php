@@ -14,7 +14,7 @@ use KaririCode\Exception\ConfigurationException;
  * MongoCompiler builds a date for a MongoDB filter, and ext-mongodb, which
  * provides the date type, is not loaded.
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Configuration failure, code QF_4371
  * (QueryFilterCode::ExtensionMissing). Its private constructor fixes the
  * code; each named constructor states one rule. It implements
@@ -42,7 +42,7 @@ use KaririCode\Exception\ConfigurationException;
  * ```
  *
  * References: ADR-004 (compilers and their dependencies); KaririCode
- * Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

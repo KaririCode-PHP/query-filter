@@ -18,7 +18,7 @@ use KaririCode\QueryFilter\Enum\Operator;
  * what the value must be, from the field's type and the operator, and
  * never repeats the value (E-047).
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4303
  * (QueryFilterCode::InvalidValue). Its private constructor fixes the code;
  * each named constructor states one rule. It implements
@@ -54,7 +54,7 @@ use KaririCode\QueryFilter\Enum\Operator;
  * ```
  *
  * References: ADR-003 (one meaning on every store); SPEC-001 §3;
- * KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * KaririCode Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

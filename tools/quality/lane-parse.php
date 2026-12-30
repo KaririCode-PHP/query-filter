@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Instruction lane query-filter-parse (KaririCode Specification 4.8.1
+ * Instruction lane query-filter-parse (KaririCode Specification 4.12.0
  * §13.4, ADR-007): the work the package adds to each list request it
  * reads. Devkit passes the number of passes in $argv[1] and counts the
  * instructions of one steady pass. A pass reads 100 query strings, built

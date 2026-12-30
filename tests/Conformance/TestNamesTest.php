@@ -20,7 +20,7 @@ use ReflectionMethod;
 use SplFileInfo;
 
 /**
- * How the tests are named (Specification 4.8.0 §19.8, E-091): every test
+ * How the tests are named (Specification 4.12.0 §19.8, E-091): every test
  * method carries PHPUnit's #[Test] attribute and is named in lower camel
  * case, without the `test` prefix, by the behaviour it checks. §29.2 checks
  * the style, so a test written with the prefix fails here, and so does a

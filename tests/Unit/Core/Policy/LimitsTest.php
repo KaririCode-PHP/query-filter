@@ -56,6 +56,7 @@ final class LimitsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theDefaultPageFitsTheLargestAndTheLargestFitsTheWindow(): void
     {
         $refused = 0;

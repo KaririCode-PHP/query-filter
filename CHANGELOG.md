@@ -16,7 +16,8 @@ the packages together: `composer update "kariricode/*"`. If 3.1.0 is still there
 ### Fixed
 
 - On SQL, a filter on a number of 15 significant digits or more compared with a
-  rounded value and gave the wrong rows, unless `precision` was set in php.ini.
+  rounded value and gave the wrong rows, unless `precision` was set in php.ini or the
+  connection was one of `kariricode/database` 5.2, which binds every digit itself.
   A float now travels as text with all its digits. **What to check:**
   `SqlQuery::$parameters` holds `'10.5'` instead of `10.5`, and `'5'` instead of
   `5.0`, so a test that compares them has to expect the text. Bind each parameter

@@ -48,10 +48,10 @@ Where each decision about `kariricode/query-filter` is written down, and how to 
 | Principle | Status | Evidence |
 |---|---|---|
 | P1 Immutable State | met | every class but the exceptions is `final readonly`; a policy, a query and a compiler are values, as SpecConformanceTest checks |
-| P2 Reactive Flow | level 2 | not in this package: a compiler returns what the application runs |
-| P3 Adaptive Context | level 2 | not in this package |
-| P4 Protocol Agnosticism | met | the query knows no store; each store is a compiler over the same tree, and the request syntax is plain arrays from any transport |
-| P5 Continuous Observability | not applicable | recommended at level 1; the package exports no telemetry, and a `Query` is a value the application can log |
+| P2 Reactive Flow Composition | met, synchronous | the parser turns a request into a `Query` and a compiler turns it into what the store takes; the first mistake stops the flow with an exception |
+| P3 Metric-Driven Adaptive Control | not used | recommended at level 1; no rule of the package follows a metric |
+| P4 Protocol Independence | met | the query knows no store; each store is a compiler over the same tree, and the request syntax is plain arrays from any transport |
+| P5 Continuous Observability | left to the application | the package opens no connection and emits no signal of its own; each failure has a code, and a `Query` is a value that the application can log or put in a trace |
 
 ## Layout
 

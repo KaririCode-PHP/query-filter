@@ -18,7 +18,7 @@ use KaririCode\QueryFilter\Enum\Logical;
  * a number or a size below one. QueryParser never builds these, so the
  * application's code fixes them (E-076).
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Configuration failure, code QF_4372
  * (QueryFilterCode::UnsupportedQuery). Its private constructor fixes the
  * code; each named constructor states one rule.
@@ -47,7 +47,7 @@ use KaririCode\QueryFilter\Enum\Logical;
  * assert($refused->errorCode === QueryFilterCode::UnsupportedQuery);
  * ```
  *
- * References: ADR-001; SPEC-001 §3; KaririCode Specification 4.8.1 §8.4;
+ * References: ADR-001; SPEC-001 §3; KaririCode Specification 4.12.0 §8.4;
  * ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md

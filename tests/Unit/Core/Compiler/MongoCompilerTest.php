@@ -82,6 +82,7 @@ final class MongoCompilerTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aDateNeedsExtMongodb(): void
     {
         $query = CompilerFixture::parse(['filter' => ['created_at' => '2026-05-01']]);

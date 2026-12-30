@@ -14,6 +14,7 @@ use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use KaririCode\QueryFilter\Query;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +41,7 @@ final class QueryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aFieldIsSortedOnceAndSortsAreAListOfSort(): void
     {
         $total = new Sort(new Field('total', FieldType::Number, sortable: true));

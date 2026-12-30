@@ -53,7 +53,7 @@ namespace KaririCode\QueryFilter\Exception;
  * assert($refused->errorCode === QueryFilterCode::UnknownField);
  * ```
  *
- * References: KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * References: KaririCode Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

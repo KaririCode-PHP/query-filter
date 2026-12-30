@@ -52,18 +52,20 @@ package turns them into a query only through the policy, and writes each
 store's language so that nothing the client sends becomes code. It defends
 these things:
 
-| Threat | Defence |
-|---|---|
-| SQL injection through a value | every value is a parameter, bound with its type (ADR-004) |
-| SQL injection through a name | names come from the policy, which accepts only identifiers; the platform quotes each segment of the target (QF_4370) |
-| `LIKE` wildcards in a text match: `%` returns everything | `%`, `_` and the escape character are escaped, with `ESCAPE '!'` |
-| MongoDB operator injection: `filter[status][$ne]=x`, `{"$where": …}` | an operator is one of twelve names, a value is always a value; `$` names are refused (QF_4302) |
-| Regular expression injection and ReDoS | there is no regex operator; text matches quote the text with `preg_quote()` for MongoDB and escape `*`, `?` and `\` for search wildcards |
-| A filter on a field the client must not see: `filter[password_hash][starts_with]=a` | only the fields of the policy can be named; anything else is a 400 (QF_4301) |
-| A query that costs too much: thousands of conditions, deep nesting, huge lists, long texts, deep pages | `Limits` bound each dimension, and a query beyond one is refused before it reaches a store (QF_4304–QF_4309); the conditions are counted after they are read, so the application bounds the size of a request body |
-| A value a store coerces: `"10"` compared as text on one store and as a number on another | each value is read as its field's type, strictly, or refused (QF_4303) |
-| A filter that returns more on one store than another, such as `ne` matching documents without the field | one meaning for every operator on every store, checked on six stores (ADR-003) |
-| Input in logs through an exception | messages name only the fields of the policy; a field, an operator or a value the client sent is never part of one (E-047) |
+| Threat | Defence | Residual risk | ASVS 5.0 |
+|---|---|---|---|
+| SQL injection through a value | every value is a parameter, bound with its type (ADR-004) | SQL that the application adds itself | V1.2.4 |
+| SQL injection through a name | names come from the policy, which accepts only identifiers; the platform quotes each segment of the target (QF_4370) | a target that names the wrong column: the policy is written by the application | V1.2.4 |
+| `LIKE` wildcards in a text match: `%` returns everything | `%`, `_` and the escape character are escaped, with `ESCAPE '!'` | a short text still matches many rows: the page size bounds the answer | V1.2.4 |
+| MongoDB operator injection: `filter[status][$ne]=x`, `{"$where": …}` | an operator is one of twelve names, a value is always a value; `$` names are refused (QF_4302) | a filter that the application merges by hand: join it with `$and`, as below | V1.2.4 |
+| Regular expression injection and ReDoS | there is no regex operator; text matches quote the text with `preg_quote()` for MongoDB and escape `*`, `?` and `\` for search wildcards | the cost of the scan itself, below | V1.2.9 |
+| A filter on a field the client must not see: `filter[password_hash][starts_with]=a` | only the fields of the policy can be named; anything else is a 400 (QF_4301) | everyone who may filter can probe the values of a field in the policy: leave it out, or give each kind of consumer its own policy | V8.2.3 |
+| V15.2.2 defenses against functions that take much time or many resources | 2 | each dimension of a query has a limit, and a query past one is refused before it reaches a store | bound the size of a request body, and give text matches only to fields that can afford them | `QueryParserTest::aFilterThatCostsMoreThanTheLimitsIsRefused`, `aPageOutOfTheLimitsIsAClientError`, `LimitsTest` |
+| V16.4.1 data is encoded for the log, against log injection | 2 | no message of an exception repeats what the client sent | encode the typed data of an exception before logging it | `ExceptionsTest::aMessageNeverRepeatsWhatTheClientSent`, `QueryParserTest::aFieldThePolicyLacksIsTypedDataAndNeverInTheMessage` |
+| A query that costs too much: thousands of conditions, deep nesting, huge lists, long texts, deep pages | `Limits` bound each dimension, and a query beyond one is refused before it reaches a store (QF_4304–QF_4309) | the conditions are counted after they are read, so the application bounds the size of a request body, and how often a client asks | V15.2.2, V2.4.1 |
+| A value a store coerces: `"10"` compared as text on one store and as a number on another | each value is read as its field's type, strictly, or refused (QF_4303) | a policy whose type is not that of the column | V2.2.1 |
+| A filter that returns more on one store than another, such as `ne` matching documents without the field | one meaning for every operator on every store, checked on six stores (ADR-003) | the differences that SPEC-001 §6 lists | no requirement names it |
+| Input in logs through an exception | messages name only the fields of the policy; a field, an operator or a value the client sent is never part of one (E-047) | the typed data of an exception holds what the client sent: encode it before you log it | V16.4.1 |
 
 Out of scope, by design:
 
@@ -92,17 +94,18 @@ The declared level is 2. ASVS verifies applications, so each row names what
 the package does and what stays with the application. The requirement text
 is summarized here; the authoritative wording is in
 [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0), chapters V1,
-V2 and V8.
+V2, V8, V15 and V16.
 
 | Requirement | Level | What the package does | Left to the application | Evidence |
 |---|---|---|---|---|
 | V1.2.4 database queries use parameters or are otherwise protected from SQL and NoSQL injection | 1 | SQL values as parameters, identifiers from the policy quoted by the platform; MongoDB values never operators; patterns escaped | run what the compilers write as written | `SqlCompilerTest`, `MongoCompilerTest`, `ElasticsearchCompilerTest`, the integration suite |
+| V1.2.9 special characters in regular expressions are escaped | 2 | a text match quotes every metacharacter for MongoDB and every wildcard for the search stores; no operator takes an expression | write no expression from what a client sends | `MongoCompilerTest::aConditionNamesItsFieldAndOperator`, `ElasticsearchCompilerTest::aConditionIsATermLevelQuery` |
 | V2.2.1 input is validated against an allow list of values, patterns and ranges | 1 | fields, operators, types and limits are an allow list; anything else is refused | declare the policy | `QueryParserTest`, `FieldTest` |
 | V2.4.1 anti-automation against excessive calls that could exhaust resources | 2 | bounds the cost of one query | limit the rate of calls | `QueryParserTest::aFilterThatCostsMoreThanTheLimitsIsRefused`, `aPageOutOfTheLimitsIsAClientError` |
 | V8.2.3 field-level access is restricted to the fields a consumer may use | 2 | a client can filter and sort only by the fields the policy grants | one policy per kind of consumer when they differ | `FilterPolicyTest::aFieldThePolicyDoesNotHaveIsAClientError` |
 
-`kcode test --group=fail-closed` runs the tests that send hostile input or a
-broken policy and expect a refusal.
+`kcode test --group=fail-closed` runs the tests that send hostile input or
+a broken policy and expect a refusal.
 
 ## Supply chain
 

@@ -43,8 +43,9 @@ namespace KaririCode\QueryFilter\Core\Compiler;
  * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid']]);
  *
  * $sql = (new SqlCompiler($connection->platform))->compile($query);
+ * $where = $sql->where === '' ? '' : " WHERE {$sql->where}";   // empty without a filter
  * $rows = $connection->executeQuery(
- *     "SELECT id FROM orders WHERE {$sql->where} LIMIT {$sql->limit}",
+ *     "SELECT id FROM orders{$where} LIMIT {$sql->limit}",
  *     $sql->parameters,
  *     $sql->types,
  * )->fetchAllAssociative();

@@ -166,6 +166,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function theTreeStaysWithinTheDepthAndTheConditionsOfThePolicy(): void
     {
         $two = ['or' => [['and' => [['status' => 'paid'], ['items' => '1']]], ['items' => '2']]];
@@ -309,6 +310,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function aTextIsMeasuredInCharacters(): void
     {
         self::assertSame([str_repeat('ç', 8)], self::condition(self::parse(['filter' => ['status' => str_repeat('ç', 8)]])->filter)->values);
@@ -317,6 +319,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function existsTakesTrueOrFalse(): void
     {
         foreach (['true' => true, '1' => true, 'false' => false, '0' => false] as $raw => $expected) {
@@ -329,6 +332,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function aListIsCommaSeparatedOrAListWithinTheLimit(): void
     {
         self::assertSame([1, 2, 3], self::condition(self::parse(['filter' => ['items' => ['in' => '1,2,3']]])->filter)->values);

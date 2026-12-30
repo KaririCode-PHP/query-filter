@@ -124,7 +124,7 @@
         "mutation": "Infection over the unit suite: MSI and covered MSI >= 80",
         "security": "composer audit of the runtime and the toolchain, a secret scan and the fail-closed suite",
         "sbom": "CycloneDX 1.5 SBOM from composer.lock",
-        "check": "Every gate CI runs, in order",
+        "check": "Style, both analysers, complexity, algorithmic cost, tests and mutation, in order",
         "assure": "kcode assure: the gates of check as one decision (devkit.php, assurance)"
     }
 }

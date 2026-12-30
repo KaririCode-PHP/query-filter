@@ -119,6 +119,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anOperatorNamedTwiceOrNotAnOperatorIsRefused(): void
     {
         self::assertRefused(static fn(): Field => new Field('status', FieldType::Text, operators: [Operator::Eq, Operator::Eq]), 'each once');
@@ -129,6 +130,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aFieldWithNoOperatorMustSort(): void
     {
         self::assertSame('rank', self::assertRefused(static fn(): Field => new Field('rank', FieldType::Integer, operators: []), 'The field "rank" takes at least one operator, or is sortable.')->name);

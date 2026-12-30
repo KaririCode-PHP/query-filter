@@ -396,8 +396,9 @@ promised under concurrent writes.
   ([SPEC-001 §6](docs/spec/SPEC-001-query-filter.md#6-known-limits)). On MySQL
   and PostgreSQL, equality and the order of texts follow the column's collation, and
   MySQL's default one ignores case and accents. SQLite, OpenSearch and PostgreSQL
-  in the C locale match text without case only for A–Z. In MongoDB and
-  Elasticsearch a field that holds an array matches when one element does.
+  in the C locale match text without case only for A–Z; on SQLite and on PostgreSQL
+  in that locale, a text match never finds another capital letter, such as `É`. In
+  MongoDB and Elasticsearch a field that holds an array matches when one element does.
 - On MySQL and MariaDB, dates are compared as UTC text: a `TIMESTAMP` column needs a
   connection whose time zone is UTC. On PostgreSQL, keep dates in a column of a date
   type, not in a text one. A value that the column cannot hold there, such as
@@ -405,8 +406,8 @@ promised under concurrent writes.
   parser ([SPEC-001 §6](docs/spec/SPEC-001-query-filter.md#6-known-limits)).
 - A `Number` is a PHP float, exact to 15 significant digits. Keep a larger exact amount
   in an `Integer` field, for example in cents.
-- `contains` and `ends_with` cannot use an index: allow them only on fields that can
-  afford a scan ([SECURITY.md](SECURITY.md)).
+- `contains` and `ends_with` cannot use a plain index: allow them only on fields that can
+  afford a scan or that have a fitting index ([SECURITY.md](SECURITY.md)).
 - The package compiles; the application runs the query, through its own
   connection and scope
   ([ADR-004](docs/adr/ADR-004-compilers-and-their-dependencies.md)).
@@ -580,7 +581,7 @@ then:
 ```bash
 composer install    # the runtime and the stores' clients, from composer.lock
 kcode init          # the toolchain pinned in devkit.php, into .kcode/
-composer check      # every gate CI runs, in order
+composer check      # the gates of the table below, in CI order
 composer security   # validate, audit of both locks, secret scan, the fail-closed suite
 composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 composer perf-cachegrind   # the query-filter-parse lane against its baseline (Valgrind; ADR-007)
@@ -596,7 +597,7 @@ composer perf-cachegrind   # the query-filter-parse lane against its baseline (V
 | `perf-cachegrind` | `kcode perf:cachegrind` | the instructions of the `query-filter-parse` lane, within 1% of its baseline (§13.4) |
 | `test`, `test-unit`, `test-integration`, `test-conformance` | `kcode test` | every suite, or one |
 | `mutation` | `kcode run infection` | MSI and covered MSI of at least 80%, over the unit suite |
-| `check` | the scripts above, in CI order | every gate |
+| `check` | `cs-check`, `phpstan`, `psalm`, `complexity`, `perf-audit`, `test` and `mutation`, in CI order | the gates above |
 | `security` | `composer validate`, `composer audit` of both locks, `kcode secret:scan`, `kcode test --group=fail-closed` | the manifest, advisories, secrets and the refusals |
 | `sbom` | `kcode sbom` | a CycloneDX 1.5 SBOM |
 | `assure` | `kcode assure` | the gates of `check` and the dependency audit, as one decision |

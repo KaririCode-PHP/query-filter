@@ -13,6 +13,7 @@ use KaririCode\QueryFilter\Enum\Operator;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group as TestGroup;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ final class GroupTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function aGroupHoldsAListOfOneOrMoreNodes(): void
     {
         $paid = new Condition(new Field('status', FieldType::Text), Operator::Eq, 'paid');

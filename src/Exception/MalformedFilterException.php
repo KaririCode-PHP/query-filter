@@ -17,7 +17,7 @@ use KaririCode\QueryFilter\Enum\Logical;
  * list of filters or holds only empty ones, or a field given neither a
  * value nor an object of operators.
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4300
  * (QueryFilterCode::InvalidInput). Its private constructor fixes the code;
  * each named constructor states one rule. It implements
@@ -53,7 +53,7 @@ use KaririCode\QueryFilter\Enum\Logical;
  * ```
  *
  * References: JSON:API 1.1, "Filtering"; ADR-002; SPEC-001 §3; KaririCode
- * Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

@@ -1,4 +1,4 @@
-# Quality gates of the KaririCode Specification 4.8 (§13.3, §29.1) and the
+# Quality gates of the KaririCode Specification 4.12 (§13.3, §29.1) and the
 # supply chain of §32, through KaririCode Devkit with the root configs.
 # Actions are pinned by commit SHA, with the release each pin resolves to in
 # a comment; kcode is pinned by version and SHA-256, and devkit.lock pins
@@ -50,10 +50,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
           php-version: '8.4'
           extensions: mongodb-2.5.10, pdo_sqlite, pdo_mysql, pdo_pgsql
@@ -72,7 +72,7 @@ jobs:
         run: composer security
       - name: Generate SBOM
         run: composer sbom
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: security-sbom
           path: sbom.cdx.json

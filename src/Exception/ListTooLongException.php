@@ -14,7 +14,7 @@ use KaririCode\Exception\ValidationException;
  * The list for "in" or "nin" holds more values than the limit of the
  * policy.
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4306
  * (QueryFilterCode::ListTooLong). Its private constructor fixes the code;
  * each named constructor states one rule. It implements
@@ -50,7 +50,7 @@ use KaririCode\Exception\ValidationException;
  * ```
  *
  * References: OWASP ASVS 5.0 V15.2.2; ADR-002; KaririCode Specification
- * 4.8.1 §8.4; ADR-005, ADR-006.
+ * 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *
