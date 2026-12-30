@@ -23,7 +23,27 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  *
  * Example:
  *
- *     new Group(Logical::Or, [new Condition($status, Operator::Eq, 'paid'), new Condition($status, Operator::Eq, 'refunded')]);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Condition;
+ * use KaririCode\QueryFilter\Core\Ast\Group;
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Logical;
+ * use KaririCode\QueryFilter\Enum\Operator;
+ * use KaririCode\QueryFilter\Query;
+ *
+ * $status = new Field('status', FieldType::Text);
+ * $closed = new Group(Logical::Or, [
+ *     new Condition($status, Operator::Eq, 'paid'),
+ *     new Condition($status, Operator::Eq, 'refunded'),
+ * ]);
+ *
+ * $orders = [['id' => 1, 'status' => 'open'], ['id' => 2, 'status' => 'refunded']];
+ * $found = (new ArrayFilter())->apply(new Query(filter: $closed), $orders);
+ *
+ * assert(array_column($found, 'id') === [2]);
+ * ```
  *
  * References: ADR-003; SPEC-001 §3.
  *

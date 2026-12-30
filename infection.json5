@@ -1,6 +1,6 @@
 {
     "$schema": ".kcode/vendor/infection/infection/resources/schema.json",
-    // KaririCode Specification 4.6.0 §19.4 and §29.1: MSI and covered MSI
+    // KaririCode Specification 4.12.0 §19.4 and §29.1: MSI and covered MSI
     // of at least 80%, over the unit suite, which checks every compiler's
     // output whole and needs no server. The integration suite runs the same
     // scenarios on six stores in its own CI step (ADR-003).

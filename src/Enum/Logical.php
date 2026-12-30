@@ -23,7 +23,23 @@ namespace KaririCode\QueryFilter\Enum;
  *
  * Example:
  *
- *     new Group(Logical::Or, [$paid, $refunded]);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Group;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Logical;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text)]);
+ * $query = (new QueryParser($policy))->parse([
+ *     'filter' => ['or' => [['status' => 'paid'], ['status' => 'refunded']]],
+ * ]);
+ *
+ * $group = $query->filter;
+ *
+ * assert($group instanceof Group && $group->logical === Logical::Or);
+ * ```
  *
  * References: SPEC-001 §3.
  *

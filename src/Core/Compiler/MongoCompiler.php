@@ -38,8 +38,20 @@ use MongoDB\BSON\UTCDateTime;
  *
  * Example:
  *
- *     $q = (new MongoCompiler())->compile($query);
- *     $orders = $mongo->find('orders', $q->filter, new FindOptions(sort: $q->sort, skip: $q->skip, limit: $q->limit));
+ * ```php
+ * use KaririCode\QueryFilter\Core\Compiler\MongoCompiler;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('total', FieldType::Number, sortable: true)]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['total' => ['gte' => '100']]]);
+ *
+ * $mongo = (new MongoCompiler())->compile($query);
+ *
+ * assert($mongo->filter === ['total' => ['$gte' => 100.0]]);
+ * ```
  *
  * References: ADR-003; MongoDB manual, "Query and Projection Operators"
  * and "$regex"; OWASP ASVS 5.0 V1.2.4.

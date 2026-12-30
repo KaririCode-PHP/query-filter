@@ -80,7 +80,13 @@ final readonly class Predicates
     /** The column of a field, quoted segment by segment. */
     public function column(Field $field): string
     {
-        return implode('.', array_map($this->platform->quoteIdentifier(...), explode('.', $field->storedAs())));
+        $name = $field->storedAs();
+
+        if (!str_contains($name, '.')) {
+            return $this->platform->quoteIdentifier($name);
+        }
+
+        return implode('.', array_map($this->platform->quoteIdentifier(...), explode('.', $name)));
     }
 
     private function condition(Condition $condition): string
@@ -92,9 +98,27 @@ final readonly class Predicates
             Operator::Exists => $column . ($value === true ? ' IS NOT NULL' : ' IS NULL'),
             Operator::In => $column . ' IN (' . implode(', ', array_map($this->bound(...), $condition->values)) . ')',
             Operator::Nin => $column . ' NOT IN (' . implode(', ', array_map($this->bound(...), $condition->values)) . ')',
-            Operator::Contains, Operator::StartsWith, Operator::EndsWith => 'LOWER(' . $column . ') LIKE ' . $this->bound(self::pattern($condition->operator, is_string($value) ? $value : '')) . " ESCAPE '!'",
+            Operator::Contains, Operator::StartsWith, Operator::EndsWith => $this->textMatch(column: $column, operator: $condition->operator, text: is_string($value) ? $value : ''),
             default => $column . ' ' . self::comparison($condition->operator) . ' ' . $this->bound($value),
         };
+    }
+
+    /**
+     * LOWER() against the lowercase text. Databases lower two capitals in two ways, `Σ` at the end of a word (`ς` or
+     * `σ`) and `İ` (`i` with its dot or without): a text with such a letter is compared in each spelling.
+     */
+    private function textMatch(string $column, Operator $operator, string $text): string
+    {
+        // In ASCII, simple and full lowercase agree and neither alternate spelling can occur.
+        if (mb_check_encoding($text, 'ASCII')) {
+            return 'LOWER(' . $column . ') LIKE ' . $this->bound(self::pattern($operator, strtolower($text))) . " ESCAPE '!'";
+        }
+
+        $lowered = mb_strtolower($text, 'UTF-8');
+        $spellings = array_unique([$lowered, mb_convert_case($text, MB_CASE_LOWER_SIMPLE, 'UTF-8'), strtr($lowered, ['ς' => 'σ', "i\u{307}" => 'i'])]);
+        $matches = implode(' OR ', array_map(fn(string $spelling): string => 'LOWER(' . $column . ') LIKE ' . $this->bound(self::pattern($operator, $spelling)) . " ESCAPE '!'", $spellings));
+
+        return count($spellings) === 1 ? $matches : '(' . $matches . ')';
     }
 
     private function bound(string|int|float|bool|DateTimeImmutable $value): string
@@ -102,9 +126,17 @@ final readonly class Predicates
         return match (true) {
             is_bool($value) => ($this->bind)($value, ParameterType::BOOLEAN),
             is_int($value) => ($this->bind)($value, ParameterType::INTEGER),
-            $value instanceof DateTimeImmutable => ($this->bind)($value->format($value->format('v') === '000' ? 'Y-m-d H:i:s' : 'Y-m-d H:i:s.v'), ParameterType::STRING),
+            // The shortest text that gives the same float back; a cast and json_encode() follow php.ini instead (`precision`, `serialize_precision`).
+            is_float($value) => ($this->bind)(sprintf('%.*H', -1, $value), ParameterType::STRING),
+            $value instanceof DateTimeImmutable => ($this->bind)($this->moment($value), ParameterType::STRING),
             default => ($this->bind)($value, ParameterType::STRING),
         };
+    }
+
+    /** For PostgreSQL with the offset: a timestamptz column reads it, a timestamp column ignores it. */
+    private function moment(DateTimeImmutable $value): string
+    {
+        return $value->format('Y-m-d H:i:s' . ($value->format('v') === '000' ? '' : '.v') . ($this->platform instanceof PostgreSqlPlatform ? 'P' : ''));
     }
 
     private static function comparison(Operator $operator): string
@@ -119,10 +151,10 @@ final readonly class Predicates
         };
     }
 
-    /** The LIKE pattern of a text match: lowercase, its wildcards escaped with "!". */
+    /** The LIKE pattern of a lowercase text, its wildcards escaped with "!". */
     private static function pattern(Operator $operator, string $text): string
     {
-        $escaped = strtr(mb_strtolower($text, 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $escaped = strtr($text, ['!' => '!!', '%' => '!%', '_' => '!_']);
 
         return match ($operator) {
             Operator::StartsWith => $escaped . '%',

@@ -7,6 +7,7 @@ namespace KaririCode\QueryFilter\Tests\Unit\Core\Ast;
 use KaririCode\QueryFilter\Core\Ast\Page;
 use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ final class PageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNumberOrASizeBelowOneOrAnOffsetPastPhpIntMaxIsRefused(): void
     {
         foreach ([[0, 20], [1, 0], [-1, 20], [intdiv(PHP_INT_MAX, 1_000) + 2, 1_000]] as [$number, $size]) {

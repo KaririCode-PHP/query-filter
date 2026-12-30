@@ -15,8 +15,8 @@ use KaririCode\QueryFilter\Exception\InvalidSortException;
 
 /**
  * A key of the order of the results; a query holds them in priority
- * order. Absent and null values sort as each store does: first or last
- * depends on the store and the direction (SPEC-001 §6).
+ * order. Absent and null values sort as the smallest value on every store:
+ * first ascending, last descending (ADR-003).
  *
  * Preconditions: a sortable field.
  *
@@ -26,7 +26,21 @@ use KaririCode\QueryFilter\Exception\InvalidSortException;
  *
  * Example:
  *
- *     new Sort($createdAt, Direction::Desc);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Sort;
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Enum\Direction;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Query;
+ *
+ * $id = new Field('id', FieldType::Integer, sortable: true);
+ * $newest = new Sort($id, Direction::Desc);
+ *
+ * $found = (new ArrayFilter())->apply(new Query(sorts: [$newest]), [['id' => 7], ['id' => 9]]);
+ *
+ * assert(array_column($found, 'id') === [9, 7]);
+ * ```
  *
  * References: JSON:API 1.1, "Sorting"; SPEC-001 §4.
  *

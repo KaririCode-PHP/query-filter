@@ -8,6 +8,9 @@ use DateTimeImmutable;
 use KaririCode\Database\Core\Connection\ConnectionFactory;
 use KaririCode\Database\Core\Connection\DefaultConnection;
 use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
+use KaririCode\QueryFilter\Core\Policy\Field;
+use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+use KaririCode\QueryFilter\Enum\FieldType;
 use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use KaririCode\QueryFilter\Tests\Support\Orders;
@@ -57,6 +60,25 @@ abstract class SqlTestCase extends BackendTestCase
         self::assertSame([7, 1, 12], $this->idsFor($query));
     }
 
+    #[Test]
+    public function aNumberIsComparedWithAllItsDigits(): void
+    {
+        $connection = self::connection();
+        $connection->executeStatement('DROP TABLE IF EXISTS qf_numbers');
+        $connection->executeStatement('CREATE TABLE qf_numbers (id INTEGER, amount NUMERIC(20, 2))');
+        $connection->executeStatement("INSERT INTO qf_numbers VALUES (1, '1234567890123.45'), (2, '1234567890123.40'), (3, '100')");
+        $parser = new QueryParser(new FilterPolicy([new Field('amount', FieldType::Number)]));
+        $ids = static function (string $amount) use ($connection, $parser): array {
+            $builder = $connection->createQueryBuilder()->select('id')->from('qf_numbers');
+            (new SqlCompiler($connection->platform))->apply($parser->parse(['filter' => ['amount' => $amount]]), $builder);
+
+            return self::ids($builder->executeQuery()->fetchAllAssociative());
+        };
+
+        self::assertSame([[1], [3]], [$ids('1234567890123.45'), $ids('100.0')]);
+        $connection->executeStatement('DROP TABLE qf_numbers');
+    }
+
     /** @return list<mixed> */
     #[\Override]
     protected function idsFor(Query $query): array
@@ -72,7 +94,7 @@ abstract class SqlTestCase extends BackendTestCase
         return new ConnectionFactory();
     }
 
-    private static function connection(): DefaultConnection
+    protected static function connection(): DefaultConnection
     {
         if (isset(self::$connections[static::class])) {
             return self::$connections[static::class];
@@ -100,7 +122,7 @@ abstract class SqlTestCase extends BackendTestCase
      *
      * @return list<mixed>
      */
-    private static function ids(array $rows): array
+    protected static function ids(array $rows): array
     {
         return array_map(static fn(array $row): mixed => match (true) {
             is_int($row['id'] ?? null) => $row['id'],

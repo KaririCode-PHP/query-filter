@@ -22,7 +22,20 @@ namespace KaririCode\QueryFilter\Enum;
  *
  * Example:
  *
- *     new Sort($createdAt, Direction::Desc);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\Direction;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $total = new Field('total', FieldType::Number, sortable: true);
+ * $policy = new FilterPolicy([$total]);
+ *
+ * $query = (new QueryParser($policy))->parse(['sort' => '-total']);
+ *
+ * assert($query->sorts[0]->direction === Direction::Desc);
+ * ```
  *
  * References: JSON:API 1.1, "Sorting"; SPEC-001 §4.
  *

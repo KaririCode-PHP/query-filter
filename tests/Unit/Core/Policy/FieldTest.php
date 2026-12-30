@@ -11,6 +11,7 @@ use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -100,6 +101,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('badNames')]
     public function aNameOrATargetOutOfTheRulesIsRefused(string $name): void
     {
@@ -109,6 +111,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anOperatorTheTypeDoesNotTakeIsRefused(): void
     {
         self::assertSame('price', self::assertRefused(static fn(): Field => new Field('price', FieldType::Number, operators: [Operator::Contains]), 'The field "price" lists operators its type takes, each once.')->name);
@@ -116,6 +119,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anOperatorNamedTwiceOrNotAnOperatorIsRefused(): void
     {
         self::assertRefused(static fn(): Field => new Field('status', FieldType::Text, operators: [Operator::Eq, Operator::Eq]), 'each once');
@@ -126,6 +130,7 @@ final class FieldTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aFieldWithNoOperatorMustSort(): void
     {
         self::assertSame('rank', self::assertRefused(static fn(): Field => new Field('rank', FieldType::Integer, operators: []), 'The field "rank" takes at least one operator, or is sortable.')->name);

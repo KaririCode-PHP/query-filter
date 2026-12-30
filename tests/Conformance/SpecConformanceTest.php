@@ -20,7 +20,7 @@ use ReflectionType;
 use ReflectionUnionType;
 
 /**
- * KaririCode Specification 4.6.0 and ARFA 1.3 conformance of src/
+ * KaririCode Specification 4.12.0 and ARFA 1.3 conformance of src/
  * (§29.2): every rule runs over every type, so conformance is measured
  * rather than asserted in prose. The accepted deviations are listed here,
  * each with its decision record, and the rules fail when the list and the
@@ -261,27 +261,36 @@ final class SpecConformanceTest extends TestCase
             }
 
             foreach (self::ownMethods($type) as $method) {
-                $name = $method->getName();
-
-                if (preg_match('/\Aget(?:[A-Z_]|\z)/', $name) === 1 && $method->getNumberOfParameters() === 0) {
-                    $found[] = $relative . '::' . $name . ': zero-argument getter (§18)';
-                }
-
-                if (preg_match('/\Aset[A-Z]/', $name) === 1) {
-                    $found[] = $relative . '::' . $name . ': setter (§18)';
-                }
-
-                if (in_array(needle: strtolower($name), haystack: ['toarray', 'fromarray', 'jsonserialize', 'tojson'], strict: true)) {
-                    $found[] = $relative . '::' . $name . ': serializes itself (§18)';
-                }
-
-                if (str_starts_with($name, '__') && $name !== '__construct') {
-                    $found[] = $relative . '::' . $name . ': magic method (§29.2)';
-                }
+                array_push($found, ...self::forbiddenMethodNames($relative, $method));
             }
         }
 
         self::assertSame([], $found);
+    }
+
+    /** @return list<string> */
+    private static function forbiddenMethodNames(string $relative, ReflectionMethod $method): array
+    {
+        $found = [];
+        $name = $method->getName();
+
+        if (preg_match('/\Aget(?:[A-Z_]|\z)/', $name) === 1 && $method->getNumberOfParameters() === 0) {
+            $found[] = $relative . '::' . $name . ': zero-argument getter (§18)';
+        }
+
+        if (preg_match('/\Aset[A-Z]/', $name) === 1) {
+            $found[] = $relative . '::' . $name . ': setter (§18)';
+        }
+
+        if (in_array(needle: strtolower($name), haystack: ['toarray', 'fromarray', 'jsonserialize', 'tojson'], strict: true)) {
+            $found[] = $relative . '::' . $name . ': serializes itself (§18)';
+        }
+
+        if (str_starts_with($name, '__') && $name !== '__construct') {
+            $found[] = $relative . '::' . $name . ': magic method (§29.2)';
+        }
+
+        return $found;
     }
 
     /** §30: no method takes an `object`; a parameter names the type it needs. */
@@ -527,13 +536,13 @@ final class SpecConformanceTest extends TestCase
     {
         $composer = self::composer();
 
-        self::assertSame(['php' => '^8.4', 'ext-mbstring' => '*', 'kariricode/exception' => '^2.1.7'], self::at($composer, 'require'), 'Spec §31: the families and the QF block of kariricode/exception 2.1.7 (ADR-005)');
+        self::assertSame(['php' => '^8.4', 'ext-mbstring' => '*', 'kariricode/exception' => '^3.0'], self::at($composer, 'require'), 'Spec §31: the families and the QF block of kariricode/exception (ADR-005)');
         // The stores the integration suite runs against, never a QA tool:
         // the toolchain comes from devkit.php.
-        self::assertSame(['kariricode/database' => '^5.0', 'kariricode/nosql' => '^6.0', 'mongodb/mongodb' => '^2.5'], self::at($composer, 'require-dev'));
+        self::assertSame(['kariricode/database' => '^5.2', 'kariricode/nosql' => '^6.1', 'mongodb/mongodb' => '^2.5'], self::at($composer, 'require-dev'));
         self::assertSame(['ext-mongodb', 'kariricode/database', 'kariricode/nosql'], array_keys((array) self::at($composer, 'suggest')));
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.8.1', 'error-code-range' => 'QF 4300–4399'],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.12.0', 'error-code-range' => 'QF 4300–4399'],
             self::at($composer, 'extra', 'kariricode'),
             '§29.3 G4 and E-044',
         );

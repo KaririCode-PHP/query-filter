@@ -18,7 +18,7 @@ use KaririCode\Exception\ConfigurationException;
  * limit below one, or limits out of order. The names in messages are the
  * application's own.
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Configuration failure, code QF_4370
  * (QueryFilterCode::InvalidPolicy). Its private constructor fixes the
  * code; each named constructor states one rule. It implements
@@ -34,9 +34,22 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     new FilterPolicy([]);   // InvalidPolicyException QF_4370
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Exception\InvalidPolicyException;
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
  *
- * References: ADR-002; SPEC-001 §2; KaririCode Specification 4.8.1 §8.4;
+ * try {
+ *     new FilterPolicy([]);
+ * } catch (InvalidPolicyException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->errorCode === QueryFilterCode::InvalidPolicy);
+ * ```
+ *
+ * References: ADR-002; SPEC-001 §2; KaririCode Specification 4.12.0 §8.4;
  * ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md

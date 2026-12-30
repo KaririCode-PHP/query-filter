@@ -14,6 +14,7 @@ use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use KaririCode\QueryFilter\Exception\UnknownFieldException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aFieldThePolicyDoesNotHaveIsAClientError(): void
     {
         $policy = new FilterPolicy([new Field('status', FieldType::Text)]);
@@ -51,6 +53,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aPolicyHoldsAtLeastOneField(): void
     {
         $this->expectExceptionObject(InvalidPolicyException::noFields());
@@ -59,6 +62,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNameGivenTwiceOrSomethingElseThanAFieldIsRefused(): void
     {
         foreach ([[new Field('status', FieldType::Text), new Field('status', FieldType::Integer)], ['status']] as $fields) {
@@ -73,6 +77,7 @@ final class FilterPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theDefaultSortUsesSortableFieldsOfThePolicyWithinTheLimit(): void
     {
         $total = new Field('total', FieldType::Number, sortable: true);

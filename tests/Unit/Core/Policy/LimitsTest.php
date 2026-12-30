@@ -9,6 +9,7 @@ use KaririCode\QueryFilter\Exception\InvalidPolicyException;
 use KaririCode\QueryFilter\Exception\QueryFilterCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,7 @@ final class LimitsTest extends TestCase
 
     /** @param array<string, int> $arguments */
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('zeroes')]
     public function aLimitBelowOneIsRefused(array $arguments): void
     {
@@ -54,6 +56,7 @@ final class LimitsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theDefaultPageFitsTheLargestAndTheLargestFitsTheWindow(): void
     {
         $refused = 0;

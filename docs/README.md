@@ -1,6 +1,6 @@
 # KaririCode\QueryFilter — Documentation
 
-Where each decision about `kariricode/query-filter` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
+Where each decision about `kariricode/query-filter` is written down, and how to verify it. The package follows KaririCode Specification 4.12.0 and ARFA 1.3 level 1, and writes queries for kariricode/database and kariricode/nosql.
 
 ## Architecture
 
@@ -38,6 +38,7 @@ Where each decision about `kariricode/query-filter` 2.0.0 is written down, and h
 | [ADR-007](adr/ADR-007-the-parse-lane.md) | How the instructions of reading and compiling a query are kept |
 | [ADR-008](adr/ADR-008-cursor-pagination.md) | How a keyset seek pages past a boundary, and what the HTTP layer owns of the cursor |
 | [SPEC-001](spec/SPEC-001-query-filter.md) | Normative behaviour: the types, the request, the compilers and the known limits |
+| [QD-V4120-COMPLIANCE](quality/QD-V4120-COMPLIANCE.md) | Gate results of 3.2.0 against Specification 4.12.0 |
 | [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
 | [SECURITY](../SECURITY.md) | How to report a vulnerability; the threat model and the ASVS map |
@@ -47,10 +48,10 @@ Where each decision about `kariricode/query-filter` 2.0.0 is written down, and h
 | Principle | Status | Evidence |
 |---|---|---|
 | P1 Immutable State | met | every class but the exceptions is `final readonly`; a policy, a query and a compiler are values, as SpecConformanceTest checks |
-| P2 Reactive Flow | level 2 | not in this package: a compiler returns what the application runs |
-| P3 Adaptive Context | level 2 | not in this package |
-| P4 Protocol Agnosticism | met | the query knows no store; each store is a compiler over the same tree, and the request syntax is plain arrays from any transport |
-| P5 Continuous Observability | not applicable | recommended at level 1; the package exports no telemetry, and a `Query` is a value the application can log |
+| P2 Reactive Flow Composition | met, synchronous | the parser turns a request into a `Query` and a compiler turns it into what the store takes; the first mistake stops the flow with an exception |
+| P3 Metric-Driven Adaptive Control | not used | recommended at level 1; no rule of the package follows a metric |
+| P4 Protocol Independence | met | the query knows no store; each store is a compiler over the same tree, and the request syntax is plain arrays from any transport |
+| P5 Continuous Observability | left to the application | the package opens no connection and emits no signal of its own; each failure has a code, and a `Query` is a value that the application can log or put in a trace |
 
 ## Layout
 
@@ -65,11 +66,11 @@ kariricode-query-filter/
 │   │   ├── Parser/       Filters, Values (@internal)
 │   │   └── Compiler/     SqlCompiler, SqlQuery, Sql/Predicates, MongoCompiler, MongoQuery, ElasticsearchCompiler, ArrayFilter
 │   ├── Enum/             Operator, FieldType, Logical, Direction, SeekDirection
-│   └── Exception/        QueryFilterCode, QueryFilterException and two exceptions
+│   └── Exception/        QueryFilterCode, QueryFilterException, two interfaces and one final class per code
 ├── tests/
 │   ├── Unit/             the policy, the tree, the parser, each compiler's output, the exceptions
 │   ├── Integration/      the scenarios of Orders on SQLite, PostgreSQL, MariaDB, MongoDB, Elasticsearch, OpenSearch
-│   ├── Conformance/      Specification 4.6.0 rules over src/, the code block registry
+│   ├── Conformance/      Specification rules over src/, the code block registry
 │   └── Support/          the orders fixture with its scenarios, the compilers' shared query
 └── docs/                 ADRs, SPEC-001, the quality record
 ```

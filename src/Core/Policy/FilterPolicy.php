@@ -27,14 +27,24 @@ use KaririCode\QueryFilter\Exception\UnknownFieldException;
  *
  * Example:
  *
- *     $policy = new FilterPolicy(
- *         fields: [
- *             new Field('status', FieldType::Text, sortable: true),
- *             new Field('total', FieldType::Number, sortable: true),
- *             new Field('created_at', FieldType::DateTime, sortable: true),
- *         ],
- *         defaultSort: [new Sort($createdAt, Direction::Desc)],
- *     );
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Sort;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\Direction;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $createdAt = new Field('created_at', FieldType::DateTime, sortable: true);
+ * $policy = new FilterPolicy(
+ *     fields: [new Field('status', FieldType::Text), $createdAt],
+ *     defaultSort: [new Sort($createdAt, Direction::Desc)],
+ * );
+ *
+ * $query = (new QueryParser($policy))->parse([]);   // the client asked for nothing
+ *
+ * assert($query->sorts[0]->field === $policy->field('created_at'));
+ * ```
  *
  * References: ADR-002; SPEC-001 §2.
  *

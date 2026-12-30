@@ -38,11 +38,26 @@ use KaririCode\QueryFilter\Exception\InvalidSortException;
  *
  * Example:
  *
- *     $query = (new QueryParser($policy))->parse([
- *         'filter' => ['status' => ['in' => 'paid,refunded'], 'total' => ['gte' => '100']],
- *         'sort' => '-created_at',
- *         'page' => ['number' => '2', 'size' => '50'],
- *     ]);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([
+ *     new Field('status', FieldType::Text),
+ *     new Field('total', FieldType::Number, sortable: true),
+ * ]);
+ *
+ * $query = (new QueryParser($policy))->parse([   // as in $_GET
+ *     'filter' => ['status' => ['in' => 'paid,refunded'], 'total' => ['gte' => '100']],
+ *     'sort' => '-total',
+ *     'page' => ['number' => '2', 'size' => '50'],
+ * ]);
+ *
+ * assert($query->page->offset() === 50);
+ * assert($query->sorts[0]->field->name === 'total');
+ * ```
  *
  * References: ADR-002; JSON:API 1.1, "Fetching Data"; SPEC-001 §3 and §4.
  *
@@ -74,7 +89,7 @@ final readonly class QueryParser
     /** @return list<Sort> */
     private function sorts(mixed $sort): array
     {
-        $keys = is_string($sort) ? explode(',', $sort) : $sort;
+        $keys = is_string($sort) ? explode(',', $sort, min($this->policy->limits->maxSorts, PHP_INT_MAX - 2) + 2) : $sort;
 
         if (!is_array($keys) || $keys === [] || !array_is_list($keys)) {
             throw InvalidSortException::malformed();

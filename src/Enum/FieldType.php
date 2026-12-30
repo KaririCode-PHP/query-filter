@@ -23,7 +23,13 @@ namespace KaririCode\QueryFilter\Enum;
  *
  * Example:
  *
- *     FieldType::Integer->operators(); // eq, ne, gt, gte, lt, lte, in, nin, exists
+ * ```php
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Operator;
+ *
+ * assert(in_array(Operator::Gte, FieldType::Integer->operators(), true));
+ * assert(!in_array(Operator::Gte, FieldType::Text->operators(), true));
+ * ```
  *
  * References: ADR-002; SPEC-001 §2.
  *

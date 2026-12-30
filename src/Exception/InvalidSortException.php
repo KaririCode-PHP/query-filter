@@ -16,7 +16,7 @@ use KaririCode\Exception\ValidationException;
  * not have or one that cannot be sorted, or names a field twice. A name
  * the client sent is typed data only (E-047).
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4308
  * (QueryFilterCode::InvalidSort). Its private constructor fixes the code;
  * each named constructor states one rule. It implements
@@ -32,10 +32,26 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['sort' => 'secret']);   // InvalidSortException QF_4308
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\InvalidSortException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['sort' => 'secret']);
+ * } catch (InvalidSortException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'secret');
+ * ```
  *
  * References: JSON:API 1.1, "Sorting"; ADR-002; SPEC-001 §4; KaririCode
- * Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

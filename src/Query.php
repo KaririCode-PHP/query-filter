@@ -28,8 +28,19 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  *
  * Example:
  *
- *     $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid'], 'sort' => '-total']);
- *     $query->page->size; // the policy's default page size
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Condition;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text)]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid']]);
+ *
+ * assert($query->filter instanceof Condition && $query->filter->values === ['paid']);
+ * assert($query->sorts === [] && $query->page->size === 20);
+ * ```
  *
  * References: ADR-001; SPEC-001 §1.
  *

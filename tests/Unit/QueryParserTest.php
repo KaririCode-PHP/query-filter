@@ -34,6 +34,7 @@ use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group as TestGroup;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -129,6 +130,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     #[DataProvider('malformedFilters')]
     public function aMalformedFilterIsAClientError(mixed $filter, string $message): void
     {
@@ -136,6 +138,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function aFieldThePolicyLacksIsTypedDataAndNeverInTheMessage(): void
     {
         $unknown = 'The filter names a field it does not take.';
@@ -149,6 +152,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function anOperatorTheClientSentIsTypedDataAndNeverInTheMessage(): void
     {
         $refused = 'The field "total" does not take this operator.';
@@ -162,6 +166,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function theTreeStaysWithinTheDepthAndTheConditionsOfThePolicy(): void
     {
         $two = ['or' => [['and' => [['status' => 'paid'], ['items' => '1']]], ['items' => '2']]];
@@ -173,6 +178,25 @@ final class QueryParserTest extends TestCase
 
         self::assertInstanceOf(Group::class, self::parse(['filter' => $five])->filter);
         self::assertRefused(['filter' => [...$five, 'paid' => 'true']], QueryFilterCode::TooManyConditions, 'The filter holds more than 5 conditions.');
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, QueryFilterCode, string}> */
+    public static function costlyFilters(): iterable
+    {
+        yield 'groups too deep' => [['or' => [['and' => [['or' => [['items' => '1']]]]]]], QueryFilterCode::TooDeep, 'The filter nests "and" and "or" groups more than 2 levels deep.'];
+        yield 'too many conditions' => [['or' => array_fill(0, 6, ['items' => '1'])], QueryFilterCode::TooManyConditions, 'The filter holds more than 5 conditions.'];
+        yield 'a list too long' => [['items' => ['in' => '1,2,3,4,5']], QueryFilterCode::ListTooLong, 'The list for "items" holds more than 4 values.'];
+        yield 'a text too long' => [['status' => str_repeat('x', 9)], QueryFilterCode::TextTooLong, 'The value for "status" is longer than 8 characters.'];
+        yield 'a long text inside a list' => [['status' => ['in' => ['ok', str_repeat('x', 9)]]], QueryFilterCode::TextTooLong, 'The value for "status" is longer than 8 characters.'];
+    }
+
+    /** @param array<string, mixed> $filter */
+    #[Test]
+    #[TestGroup('fail-closed')]
+    #[DataProvider('costlyFilters')]
+    public function aFilterThatCostsMoreThanTheLimitsIsRefused(array $filter, QueryFilterCode $code, string $message): void
+    {
+        self::assertRefused(['filter' => $filter], $code, $message);
     }
 
     // ── Values ───────────────────────────────────────────────────────────
@@ -278,6 +302,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     #[DataProvider('misfits')]
     public function aValueThatDoesNotReadAsTheTypeIsAClientError(string $field, mixed $raw, string $expected): void
     {
@@ -285,6 +310,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function aTextIsMeasuredInCharacters(): void
     {
         self::assertSame([str_repeat('ç', 8)], self::condition(self::parse(['filter' => ['status' => str_repeat('ç', 8)]])->filter)->values);
@@ -293,6 +319,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function existsTakesTrueOrFalse(): void
     {
         foreach (['true' => true, '1' => true, 'false' => false, '0' => false] as $raw => $expected) {
@@ -305,6 +332,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     public function aListIsCommaSeparatedOrAListWithinTheLimit(): void
     {
         self::assertSame([1, 2, 3], self::condition(self::parse(['filter' => ['items' => ['in' => '1,2,3']]])->filter)->values);
@@ -320,6 +348,19 @@ final class QueryParserTest extends TestCase
         self::assertRefused(['filter' => ['items' => ['in' => 7]]], QueryFilterCode::InvalidValue, "The value for \"items\" must be {$list}.");
         self::assertRefused(['filter' => ['items' => ['in' => '1,x']]], QueryFilterCode::InvalidValue, "The value for \"items\" must be {$list}.");
         self::assertRefused(['filter' => ['items' => ['in' => '1,,2']]], QueryFilterCode::InvalidValue, "The value for \"items\" must be {$list}.");
+    }
+
+    #[Test]
+    #[TestGroup('fail-closed')]
+    public function aLongTextIsNotSplitPastTheLimitOfAListOrASort(): void
+    {
+        $long = str_repeat('1,', 1_000_000);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        self::assertRefused(['filter' => ['items' => ['in' => $long]]], QueryFilterCode::ListTooLong, 'The list for "items" holds more than 4 values.');
+        self::assertRefused(['sort' => $long], QueryFilterCode::InvalidSort, 'The sort holds more than 3 fields.');
+        self::assertLessThan(8 * 1_048_576, memory_get_peak_usage() - $before);
     }
 
     // ── Sorts ────────────────────────────────────────────────────────────
@@ -357,6 +398,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     #[DataProvider('badSorts')]
     public function aSortOutOfThePolicyIsAClientError(mixed $sort, string $message): void
     {
@@ -399,6 +441,7 @@ final class QueryParserTest extends TestCase
     }
 
     #[Test]
+    #[TestGroup('fail-closed')]
     #[DataProvider('badPages')]
     public function aPageOutOfTheLimitsIsAClientError(mixed $page, string $message): void
     {

@@ -18,7 +18,7 @@ use SplFileInfo;
 use Throwable;
 
 /**
- * The shape of a failure class and the names of Specification 4.8.1 (§8.4,
+ * The shape of a failure class and the names of Specification 4.12.0 (§8.4,
  * §18, §29.2), over every type of src/: an exception is a final class built
  * only by its named constructors, with a private constructor and one code;
  * no named constructor takes its text, and each one reports the line that
@@ -215,15 +215,7 @@ final class ExceptionShapeTest extends TestCase
                     continue;
                 }
 
-                $returns = (string) $method->getReturnType();
-                $contradicts = match (true) {
-                    preg_match(self::QUESTION, $method->getName()) === 1 => !in_array($returns, ['bool', '?bool'], true),
-                    preg_match('/^(?:get|to|as)[A-Z]/', $method->getName()) === 1 => in_array($returns, ['', 'void', 'never'], true),
-                    preg_match('/^set[A-Z]/', $method->getName()) === 1 => !in_array($returns, ['void', 'self', 'static', $type->getName()], true),
-                    default => false,
-                };
-
-                if ($contradicts) {
+                if (self::contradicts($type, $method)) {
                     $found[] = $type->getName() . '::' . $method->getName();
                 }
             }
@@ -239,6 +231,19 @@ final class ExceptionShapeTest extends TestCase
 
         $known = [...array_keys(self::IMPOSED_NAMES), ...self::CONTRADICTING_NAMES];
         self::assertSame(self::sorted($known), self::sorted($found));
+    }
+
+    /** @param ReflectionClass<object> $type */
+    private static function contradicts(ReflectionClass $type, ReflectionMethod $method): bool
+    {
+        $returns = (string) $method->getReturnType();
+
+        return match (true) {
+            preg_match(self::QUESTION, $method->getName()) === 1 => !in_array($returns, ['bool', '?bool'], true),
+            preg_match('/^(?:get|to|as)[A-Z]/', $method->getName()) === 1 => in_array($returns, ['', 'void', 'never'], true),
+            preg_match('/^set[A-Z]/', $method->getName()) === 1 => !in_array($returns, ['void', 'self', 'static', $type->getName()], true),
+            default => false,
+        };
     }
 
     /**

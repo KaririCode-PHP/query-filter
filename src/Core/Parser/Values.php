@@ -74,7 +74,7 @@ final readonly class Values
      */
     private function list(Field $field, Operator $operator, mixed $raw): array
     {
-        $values = is_string($raw) ? explode(',', $raw) : $raw;
+        $values = is_string($raw) ? explode(',', $raw, min($this->limits->maxListSize, PHP_INT_MAX - 2) + 2) : $raw;
 
         if (!is_array($values) || !array_is_list($values)) {
             throw InvalidValueException::notOfType(field: $field->name, type: $field->type, operator: $operator);

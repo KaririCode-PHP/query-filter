@@ -22,7 +22,22 @@ namespace KaririCode\QueryFilter\Core\Compiler;
  *
  * Example:
  *
- *     $mongo->find('orders', $q->filter, new FindOptions(sort: $q->sort, skip: $q->skip, limit: $q->limit));
+ * ```php
+ * use KaririCode\QueryFilter\Core\Compiler\MongoCompiler;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('total', FieldType::Number, sortable: true)]);
+ * $query = (new QueryParser($policy))->parse(['sort' => '-total', 'page' => ['number' => '2']]);
+ *
+ * $mongo = (new MongoCompiler())->compile($query);
+ *
+ * assert($mongo->filter === []);   // matches every document
+ * assert($mongo->sort === ['total' => -1]);
+ * assert($mongo->skip === 20 && $mongo->limit === 20);
+ * ```
  *
  * References: ADR-003; SPEC-001 §5.2.
  *

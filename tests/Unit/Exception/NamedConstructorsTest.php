@@ -32,7 +32,7 @@ use ReflectionProperty;
 
 /**
  * Each named constructor of each final exception: its code, its family,
- * its message and its typed data (KaririCode Specification 4.8.1 §8.4,
+ * its message and its typed data (KaririCode Specification 4.12.0 §8.4,
  * ADR-006). A message states the rule and repeats no value it was given
  * (E-047).
  */

@@ -33,9 +33,27 @@ namespace KaririCode\QueryFilter\Exception;
  *
  * Example:
  *
- *     try { $query = $parser->parse($request->query()); } catch (InvalidQueryException $e) { return $problem->badRequest($e); }
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\InvalidQueryException;
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ * use KaririCode\QueryFilter\QueryParser;
  *
- * References: KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['password' => 'x']]);
+ * } catch (InvalidQueryException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * // the client's mistake: answer 400 Bad Request
+ * assert($refused->errorCode === QueryFilterCode::UnknownField);
+ * ```
+ *
+ * References: KaririCode Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

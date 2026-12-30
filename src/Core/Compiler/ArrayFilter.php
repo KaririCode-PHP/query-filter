@@ -34,7 +34,10 @@ use KaririCode\QueryFilter\Query;
  * It serves small collections, and the suites, where it is the
  * reference the other compilers are checked against.
  *
- * Preconditions: rows are arrays.
+ * Preconditions: rows are arrays whose values have the field's PHP type:
+ * int or float for a number (numeric text equals no number: only `ne`,
+ * `nin` and `exists` match it), bool for a boolean, and for a date a
+ * DateTimeInterface or RFC 3339 text with a time and an offset.
  *
  * Thread-safety: immutable.
  *
@@ -42,7 +45,27 @@ use KaririCode\QueryFilter\Query;
  *
  * Example:
  *
- *     $page = (new ArrayFilter())->apply($query, $orders);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Compiler\ArrayFilter;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([
+ *     new Field('status', FieldType::Text),
+ *     new Field('total', FieldType::Number, sortable: true),
+ * ]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid'], 'sort' => '-total']);
+ *
+ * $orders = [
+ *     ['id' => 1, 'status' => 'paid', 'total' => 40],
+ *     ['id' => 2, 'status' => 'open', 'total' => 90],
+ *     ['id' => 3, 'status' => 'paid', 'total' => 250.5],
+ * ];
+ *
+ * assert(array_column((new ArrayFilter())->apply($query, $orders), 'id') === [3, 1]);
+ * ```
  *
  * References: ADR-003; SPEC-001 §5.4.
  *
@@ -127,14 +150,20 @@ final readonly class ArrayFilter
             return false;
         }
 
-        $text = mb_strtolower($value, 'UTF-8');
-        $part = mb_strtolower($wanted, 'UTF-8');
+        $text = self::lowered($value);
+        $part = self::lowered($wanted);
 
         return match ($operator) {
             Operator::StartsWith => str_starts_with($text, $part),
             Operator::EndsWith => str_ends_with($text, $part),
             default => str_contains($text, $part),
         };
+    }
+
+    /** Lowercase, with one small letter for each capital: `σ` for a last `Σ` too, and `i` for `İ`. */
+    private static function lowered(string $text): string
+    {
+        return strtr(mb_strtolower($text, 'UTF-8'), ['ς' => 'σ', "i\u{307}" => 'i']);
     }
 
     /**

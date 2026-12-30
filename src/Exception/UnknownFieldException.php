@@ -15,7 +15,7 @@ use KaririCode\Exception\ValidationException;
  * client's, so it is typed data and the message does not repeat it
  * (E-047).
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4301
  * (QueryFilterCode::UnknownField). Its private constructor fixes the code;
  * each named constructor states one rule. It implements
@@ -31,10 +31,26 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['password' => 'x']]);   // UnknownFieldException QF_4301
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\UnknownFieldException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['password' => 'x']]);
+ * } catch (UnknownFieldException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'password');
+ * ```
  *
  * References: ADR-002 (the policy is an allow-list); KaririCode
- * Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

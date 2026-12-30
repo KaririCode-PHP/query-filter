@@ -26,11 +26,14 @@ use KaririCode\QueryFilter\Query;
  * letter case through `LOWER()`, `exists` is `IS NOT NULL` or `IS NULL`.
  * NULL sorts as the smallest value. A date travels in UTC as
  * `Y-m-d H:i:s`, with `.v` when it has milliseconds, which is how SQLite
- * compares dates kept as text.
+ * compares dates kept as text; on PostgreSQL `+00:00` follows. A float
+ * travels as text with all its digits.
  *
  * Preconditions: the platform of the connection the SQL runs on
  * (`SqlitePlatform`, `MySqlPlatform`, `PostgreSqlPlatform`); a
  * kariricode/database connection holds it as `$connection->platform`.
+ * The application adds its tenant or ownership scope to the builder with
+ * where() or andWhere(), never orWhere(), which would widen the filter.
  *
  * Thread-safety: immutable.
  *
@@ -39,9 +42,29 @@ use KaririCode\QueryFilter\Query;
  *
  * Example:
  *
- *     $builder = $connection->createQueryBuilder()->select('*')->from('orders', 'o');
- *     (new SqlCompiler($connection->platform))->apply($query, $builder);
- *     $rows = $builder->executeQuery()->fetchAllAssociative();
+ * ```php
+ * use KaririCode\Database\Core\Connection\ConnectionFactory;
+ * use KaririCode\Database\ValueObject\ConnectionParams;
+ * use KaririCode\QueryFilter\Core\Compiler\SqlCompiler;
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $connection = (new ConnectionFactory())->createConnection(
+ *     new ConnectionParams(driver: 'pdo_sqlite', database: ':memory:'),
+ * );
+ * $connection->executeStatement('CREATE TABLE orders (id INTEGER, status TEXT)');
+ * $connection->executeStatement("INSERT INTO orders VALUES (1, 'open'), (2, 'paid')");
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text)]);
+ * $query = (new QueryParser($policy))->parse(['filter' => ['status' => 'paid']]);
+ *
+ * $builder = $connection->createQueryBuilder()->select('id')->from('orders');
+ * (new SqlCompiler($connection->platform))->apply($query, $builder);
+ *
+ * assert(array_column($builder->executeQuery()->fetchAllAssociative(), 'id') === [2]);
+ * ```
  *
  * References: ADR-003; ADR-004; kariricode/database, QueryBuilder and
  * Platform; OWASP ASVS 5.0 V1.2.4.

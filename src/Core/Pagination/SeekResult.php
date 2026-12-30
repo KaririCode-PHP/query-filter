@@ -18,7 +18,19 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  * Preconditions: rows are in effective traversal order.
  * Thread-safety: immutable container.
  * Side effects: none.
- * Example: new SeekResult(new KeysetPage(2), []);
+ *
+ * Example:
+ *
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\KeysetPage;
+ * use KaririCode\QueryFilter\Core\Pagination\SeekResult;
+ *
+ * // a page of 2 asked for 3 rows, and the store returned all 3
+ * $result = new SeekResult(new KeysetPage(2), [['id' => 3], ['id' => 4], ['id' => 5]]);
+ *
+ * assert(array_column($result->rows, 'id') === [3, 4]);
+ * assert($result->hasMore);
+ * ```
  *
  * References: ADR-008.
  *

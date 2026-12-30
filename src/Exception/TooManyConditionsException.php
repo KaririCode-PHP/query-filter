@@ -14,7 +14,7 @@ use KaririCode\Exception\ValidationException;
  * A filter holds more conditions than the limit of the policy. The limit
  * is the application's, so the message names it.
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4304
  * (QueryFilterCode::TooManyConditions). Its private constructor fixes the
  * code; each named constructor states one rule. It implements
@@ -30,10 +30,27 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     $parser->parse(['filter' => $twentyOneConditions]);   // the default 20: TooManyConditionsException QF_4304
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Core\Policy\Limits;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\TooManyConditionsException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('total', FieldType::Number)], new Limits(maxConditions: 1));
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['total' => ['gte' => '10', 'lt' => '20']]]);
+ * } catch (TooManyConditionsException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->limit === 1);
+ * ```
  *
  * References: OWASP ASVS 5.0 V15.2.2; ADR-002; KaririCode Specification
- * 4.8.1 §8.4; ADR-005, ADR-006.
+ * 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *

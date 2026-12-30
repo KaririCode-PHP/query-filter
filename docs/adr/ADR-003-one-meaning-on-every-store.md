@@ -25,11 +25,11 @@ suite checks it on each store:
 | `eq`, `in` compare a value of the field's type | `=`, `IN` | `$eq`, `$in` | `term`, `terms` | strict compare |
 | `ne`, `nin` never match an absent or null field | `<>`, `NOT IN` | `$nin` with `null` added | `exists` and `must_not` | skip null |
 | `gt`, `gte`, `lt`, `lte` never match an absent or null field | `>` … | `$gt` … | `range` | skip null |
-| `contains`, `starts_with`, `ends_with` ignore letter case and take the text literally | `LOWER(col) LIKE` with `%`, `_`, `!` escaped | `$regex` of the quoted text, option `i` | `wildcard`, `prefix` with `case_insensitive`, `*`, `?`, `\` escaped | `mb_strtolower` |
+| `contains`, `starts_with`, `ends_with` ignore letter case and take the text literally | `LOWER(col) LIKE` with `%`, `_`, `!` escaped | `$regex` of the quoted text, option `i` | `wildcard`, `prefix` with `case_insensitive`, `*`, `?`, `\` escaped | `mb_strtolower`, with `σ` for `ς` and `i` for `İ` |
 | `exists` is the only test for absent or null | `IS [NOT] NULL` | `$ne: null`, `$eq: null` | `exists` | `!== null` |
 | A sort puts absent and null first ascending, last descending | native; `NULLS FIRST`, `NULLS LAST` on PostgreSQL | native | `missing: _first`, `_last` | null smallest |
 | Texts compare and sort byte by byte | with a binary collation | native | `keyword` | `strcmp` |
-| Dates are moments in UTC, to the millisecond | `Y-m-d H:i:s[.v]` | `UTCDateTime` | RFC 3339 `.v` | milliseconds |
+| Dates are moments in UTC, to the millisecond | `Y-m-d H:i:s[.v]`, with `+00:00` on PostgreSQL | `UTCDateTime` | RFC 3339 `.v` | milliseconds |
 
 - `ArrayFilter` states the rules in PHP and is the reference: the
   integration suite runs 48 scenarios on SQLite, PostgreSQL, MariaDB,

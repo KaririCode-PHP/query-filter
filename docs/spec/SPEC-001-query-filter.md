@@ -1,8 +1,8 @@
-# SPEC-001 — kariricode/query-filter 3.0.0
+# SPEC-001 — kariricode/query-filter 3.2.0
 
 **Status:** Accepted
-**Date:** 2026-12-18 (first written 2026-12-16)
-**Specification:** KaririCode Specification 4.8.1, ARFA 1.3 level 1
+**Date:** 2026-12-30 (first written 2026-12-16)
+**Specification:** KaririCode Specification 4.12.0, ARFA 1.3 level 1
 
 The normative behaviour of the package. "MUST" and "MUST NOT" are used as in
 RFC 2119; each rule names the test class that checks it.
@@ -150,16 +150,23 @@ MySqlTest, MongoDbTest, ElasticsearchTest, OpenSearchTest).
 identifier through the platform's `quoteIdentifier()`, segment by segment;
 groups MUST be parenthesised (SqlCompilerTest).
 
-5.1.2. Text matches MUST compare `LOWER(column)` with a lowercase pattern
-whose `!`, `%` and `_` are escaped, with `ESCAPE '!'` (SqlCompilerTest).
+5.1.2. Text matches MUST compare `LOWER(column)` with the lowercase text,
+whose `!`, `%` and `_` are escaped, with `ESCAPE '!'`. Databases lower two
+capitals in two ways, `Σ` at the end of a word (`ς` or `σ`) and `İ` (`i` with
+its dot or without): a text with such a letter MUST be compared in each
+spelling, with one `LIKE` for each, joined by `OR` (SqlCompilerTest,
+PostgreSqlTest).
 
 5.1.3. A sort MUST put NULL first ascending and last descending: SQLite
 and MySQL do it themselves, PostgreSQL gets `NULLS FIRST` and `NULLS LAST`
 (SqlCompilerTest).
 
 5.1.4. A date MUST travel in UTC as `Y-m-d H:i:s`, with `.v` when it has
-milliseconds; SQLite compares it as text, so a SQLite column MUST hold that
-format (SqliteTest).
+milliseconds, and on PostgreSQL with `+00:00`, which a `timestamptz` column
+reads and a `timestamp` column ignores (PostgreSqlTest); SQLite compares it
+as text, so a SQLite column MUST hold the format without the offset
+(SqliteTest). A float MUST travel as the shortest text that gives the same
+float back, whatever php.ini says (SqlCompilerTest).
 
 5.1.5. `apply()` MUST add the filter with `andWhere()`, the sorts with
 `addOrderBy()` and the page with `setMaxResults()` and `setFirstResult()`,
@@ -210,8 +217,17 @@ What a store's own setting decides, stated rather than hidden:
 | Text matches fold only A–Z | SQLite without ICU, OpenSearch 3.10, PostgreSQL in the C locale | MongoDB 9.0, Elasticsearch 9.6 and ArrayFilter fold Unicode letters, as do MySQL and PostgreSQL with a UTF-8 locale |
 | A field holding an array matches when one element does | MongoDB, Elasticsearch | keep filterable fields scalar |
 | Text matches and sorts need exact values | Elasticsearch, OpenSearch | map the field as `keyword`, or point its target at a keyword subfield |
-| `contains` and `ends_with` cannot use an index | every store | give them only to fields that can afford a scan (SECURITY.md) |
+| `contains` and `ends_with` cannot use a plain index | every store | give them only to fields that can afford a scan or that have a fitting index (SECURITY.md) |
 | SQLite compares dates as text | SQLite | store UTC dates as `Y-m-d H:i:s`, with `.v` for milliseconds |
+| A text column that keeps dates is compared as text, with the `+00:00` of the parameter | PostgreSQL | keep dates in a `timestamptz`, `timestamp` or `date` column |
+| A `Number` is a PHP float, exact to 15 significant digits | every store | keep a larger exact amount in an `Integer` field, for example in cents |
+| A float travels as text, which never equals a number in an expression or in a column without a declared type | SQLite | declare a numeric type for the column |
+| Text matches miss a capital that `LOWER()` of the server does not know, even when the text is the same: `ẞ`, and on SQLite and in the C locale every capital beyond A–Z, such as `É` | MySQL, MariaDB with `utf8mb4_bin`, SQLite without ICU, PostgreSQL in the C locale | MySQL's `utf8mb4_0900_bin` knows more of them; `eq` finds the same text |
+| A row with two words that end in sigma, one in capitals and one in small letters (`ΠΑΠΑΣ Γιωργος`), is found only by a text in the same spelling | PostgreSQL without an ICU collation, MySQL and MariaDB with a binary collation | on PostgreSQL, an ICU collation finds it in each spelling |
+| `İ` and `i` match only in part: a text with `i` misses a row with `İ` | MongoDB, Elasticsearch, PostgreSQL with an ICU collation | filter on a second field that keeps the text without such letters; `ArrayFilter` matches them |
+| A date travels as UTC text without an offset, which a `TIMESTAMP` column reads in the time zone of the session | MySQL, MariaDB | run the connection with its time zone in UTC, or keep UTC dates in `DATETIME` columns |
+| A value that the parser accepts can be outside what the column holds | PostgreSQL | a number past the column's type (`3000000000` on an `INTEGER`) or a date before year 1 in UTC is an error of the database: answer it as the client's; a text ends at its first NUL character |
+| A text with a letter that the column's character set lacks is an error of the database | MySQL, MariaDB with a column that is not `utf8mb4` | keep text in `utf8mb4` columns, or answer the error as the client's |
 
 ## 7. Errors
 

@@ -22,7 +22,13 @@ use KaririCode\QueryFilter\Exception\UnsupportedQueryException;
  *
  * Example:
  *
- *     (new Page(number: 3, size: 20))->offset(); // 40
+ * ```php
+ * use KaririCode\QueryFilter\Core\Ast\Page;
+ *
+ * $page = new Page(number: 3, size: 20);
+ *
+ * assert($page->offset() === 40);
+ * ```
  *
  * References: JSON:API 1.1, "Pagination"; SPEC-001 §4.
  *

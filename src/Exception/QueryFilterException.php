@@ -25,11 +25,24 @@ use Throwable;
  *
  * Example:
  *
- *     try {
- *         $query = $parser->parse($request->getQueryParams());
- *     } catch (QueryFilterException $e) {
- *         // $e->errorCode is a QueryFilterCode
- *     }
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Exception\QueryFilterCode;
+ * use KaririCode\QueryFilter\Exception\QueryFilterException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('status', FieldType::Text, sortable: true)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['password' => 'x']]);
+ * } catch (QueryFilterException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->errorCode === QueryFilterCode::UnknownField);
+ * ```
  *
  * References: ADR-005.
  *

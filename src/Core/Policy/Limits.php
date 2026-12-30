@@ -27,7 +27,22 @@ use KaririCode\QueryFilter\Exception\PolicyException;
  *
  * Example:
  *
- *     new Limits(maxConditions: 10, maxPageSize: 50);
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Core\Policy\Limits;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy(
+ *     fields: [new Field('status', FieldType::Text)],
+ *     limits: new Limits(defaultPageSize: 10, maxPageSize: 50),
+ * );
+ *
+ * $query = (new QueryParser($policy))->parse([]);
+ *
+ * assert($query->page->size === 10);
+ * ```
  *
  * References: ADR-002; OWASP ASVS 5.0 V2.4.1; SPEC-001 §2.
  *

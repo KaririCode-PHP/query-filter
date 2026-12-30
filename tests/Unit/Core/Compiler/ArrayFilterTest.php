@@ -15,6 +15,7 @@ use KaririCode\QueryFilter\Query;
 use KaririCode\QueryFilter\QueryParser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -59,6 +60,16 @@ final class ArrayFilterTest extends TestCase
     public function rowsAreKeptAsEveryCompilerKeepsThem(array $parameters, array $expected): void
     {
         self::assertSame($expected, self::ids((new ArrayFilter())->apply(self::parse($parameters), self::rows())));
+    }
+
+    #[Test]
+    public function aLastSigmaAndAnIWithADotAreFoundInEverySpelling(): void
+    {
+        $rows = [['id' => 1, 'label' => 'ΟΔΟΣ'], ['id' => 2, 'label' => 'Οδος Ερμου'], ['id' => 3, 'label' => 'ΟΔΟΣΗΜΑ'], ['id' => 4, 'label' => 'ΟΔΗΓΟΣ'], ['id' => 5, 'label' => 'İzmir'], ['id' => 6, 'label' => 'izmir']];
+
+        foreach (['ΟΔΟΣ' => [1, 2, 3], 'οδος' => [1, 2, 3], 'İZMİR' => [5, 6], 'izmir' => [5, 6]] as $text => $expected) {
+            self::assertSame($expected, self::ids((new ArrayFilter())->apply(self::parse(['filter' => ['label' => ['starts_with' => $text]]]), $rows)), $text);
+        }
     }
 
     #[Test]
@@ -129,6 +140,7 @@ final class ArrayFilterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNodeOfAnotherKindIsRefused(): void
     {
         $this->expectExceptionObject(UnsupportedQueryException::foreignNode());

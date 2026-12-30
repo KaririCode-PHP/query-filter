@@ -18,7 +18,7 @@ use KaririCode\QueryFilter\Enum\Operator;
  * what the value must be, from the field's type and the operator, and
  * never repeats the value (E-047).
  *
- * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * One final class per failure (KaririCode Specification 4.12.0 §8.4,
  * ADR-006): a kariricode/contract Validation failure, code QF_4303
  * (QueryFilterCode::InvalidValue). Its private constructor fixes the code;
  * each named constructor states one rule. It implements
@@ -34,10 +34,27 @@ use KaririCode\QueryFilter\Enum\Operator;
  *
  * Example:
  *
- *     $parser->parse(['filter' => ['total' => ['gte' => 'lots']]]);   // InvalidValueException QF_4303
+ * ```php
+ * use KaririCode\QueryFilter\Core\Policy\Field;
+ * use KaririCode\QueryFilter\Core\Policy\FilterPolicy;
+ * use KaririCode\QueryFilter\Enum\FieldType;
+ * use KaririCode\QueryFilter\Enum\Operator;
+ * use KaririCode\QueryFilter\Exception\InvalidValueException;
+ * use KaririCode\QueryFilter\QueryParser;
+ *
+ * $policy = new FilterPolicy([new Field('total', FieldType::Number)]);
+ * try {
+ *     (new QueryParser($policy))->parse(['filter' => ['total' => ['gte' => 'lots']]]);
+ * } catch (InvalidValueException $e) {
+ *     $refused = $e;
+ * }
+ *
+ * assert(isset($refused));
+ * assert($refused->field === 'total' && $refused->operator === Operator::Gte);
+ * ```
  *
  * References: ADR-003 (one meaning on every store); SPEC-001 §3;
- * KaririCode Specification 4.8.1 §8.4; ADR-005, ADR-006.
+ * KaririCode Specification 4.12.0 §8.4; ADR-005, ADR-006.
  *
  * @see https://github.com/KaririCode-PHP/exception/blob/main/CODE-BLOCKS.md
  *
